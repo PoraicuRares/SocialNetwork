@@ -1,6 +1,7 @@
 package com.lab.controller;
 
 import com.lab.domain.User;
+import com.lab.exceptions.RepositoryException;
 import com.lab.exceptions.ServiceException;
 import com.lab.service.FriendshipRequestService;
 import com.lab.service.FriendshipService;
@@ -104,17 +105,23 @@ public class UserController implements Observer {
     }
 
     private void loadPage(){
-        Page<User> page = userService.findAllOnPage(pageNumber,pageSize);
-        totalPages = Math.max(1 , (page.totalNumberOfElements() + pageSize - 1)/pageSize);
-        if(pageNumber >=totalPages){
-            pageNumber = totalPages - 1;
-            page = userService.findAllOnPage(pageNumber,pageSize);
+        try{
+            Page<User> page = userService.findAllOnPage(pageNumber,pageSize);
+            totalPages = Math.max(1 , (page.totalNumberOfElements() + pageSize - 1)/pageSize);
+            if(pageNumber >=totalPages){
+                pageNumber = totalPages - 1;
+                page = userService.findAllOnPage(pageNumber,pageSize);
+            }
+            usersOnPage.clear();
+            page.elementsOnPage().forEach(usersOnPage::add);
+            pageLabel.setText("Page " + (pageNumber + 1) +"/" + totalPages);
+            previousButton.setDisable(pageNumber == 0);
+            nextButton.setDisable(pageNumber == totalPages - 1);
+        } catch (RepositoryException e) {
+            MessageAlert.showErrorMessage(userTable.getScene() == null ? null : userTable.getScene().getWindow() ,
+                    "Error" , "The users cannot be loaded " + e.getMessage());
         }
-        usersOnPage.clear();
-        page.elementsOnPage().forEach(usersOnPage::add);
-        pageLabel.setText("Page " + (pageNumber + 1) +"/" + totalPages);
-        previousButton.setDisable(pageNumber == 0);
-        nextButton.setDisable(pageNumber == totalPages - 1);
+
     }
 
     @FXML
@@ -142,7 +149,7 @@ public class UserController implements Observer {
         try{
             networkService.deleteUser(selected.getId());
             MessageAlert.showMessage(window , "User deleted" , "User \"" + text + "\" was deleted");
-        }catch (ServiceException e){
+        }catch (ServiceException|RepositoryException e){
             MessageAlert.showErrorMessage(window , "Deletion failed" , "Error while deleting : " +e.getMessage());
         }
     }
