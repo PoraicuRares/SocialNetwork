@@ -9,10 +9,8 @@ import com.lab.service.FriendshipRequestService;
 import com.lab.service.FriendshipService;
 import com.lab.service.NetworkService;
 import com.lab.service.UserService;
-import com.lab.util.observer.Observable;
 import com.lab.util.observer.Observer;
 import com.lab.util.paging.Page;
-import javafx.beans.binding.Binding;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -31,7 +29,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Controls the window of a logged in user: the friends on pages, the received requests
+ * Controls the window of a logged-in user: the friends on pages, the received requests
  * and the other users, to whom a friendship request can be sent.
  * Reloads itself every time the users, the friendships or the requests change.
  */
@@ -217,6 +215,6 @@ public class UserProfileController implements Observer {
     }
 
     private Window getWindow(){
-        return (Window)currentUserLabel.getScene().getWindow();
+        return currentUserLabel.getScene().getWindow();
     }
 }

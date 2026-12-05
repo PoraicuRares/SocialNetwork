@@ -15,7 +15,6 @@ import com.lab.service.FriendshipRequestService;
 import com.lab.service.FriendshipService;
 import com.lab.service.NetworkService;
 import com.lab.service.UserService;
-import com.lab.ui.ConsoleUi;
 import com.lab.validator.FriendshipRequestValidator;
 import com.lab.validator.FriendshipValidator;
 import com.lab.validator.UserValidator;
@@ -41,7 +40,7 @@ public class StartApplication extends Application {
      * @param primaryStage the main window, created by JavaFX
      */
     @Override
-    public void start(Stage primaryStage) throws Exception {
+    public void start(Stage primaryStage){
         try{
             RepositoryFactory repositoryFactory = RepositoryFactory.getInstance(CONFIG_FILE);
             showMainWindow(primaryStage, repositoryFactory);

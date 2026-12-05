@@ -8,7 +8,6 @@ import com.lab.util.observer.AbstractObservable;
 
 import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Sends friendship requests and answers them, following the rules of the network.

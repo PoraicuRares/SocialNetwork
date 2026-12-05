@@ -61,8 +61,8 @@ public class LineConverters {
             throw new RepositoryException("The line must contain 3 attributes delimited by ';' ");
         Friendship friendship = new Friendship();
 
-        Long left = Long.parseLong(attributes[0].trim());
-        Long right = Long.parseLong(attributes[1].trim());
+        long left = Long.parseLong(attributes[0].trim());
+        long right = Long.parseLong(attributes[1].trim());
 
         friendship.setId(new Tuple<>(Math.min(left, right), Math.max(left, right)));
         friendship.setDate(LocalDateTime.parse(attributes[2].trim()));

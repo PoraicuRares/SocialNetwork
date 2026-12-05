@@ -4,7 +4,6 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.stage.Window;
 
-import java.util.concurrent.ForkJoinWorkerThread;
 
 /**
  * Shows the message windows of the application: errors, information and confirmations.

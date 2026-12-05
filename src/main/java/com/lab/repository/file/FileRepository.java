@@ -53,7 +53,7 @@ public class FileRepository<ID, E extends Entity<ID>> extends InMemoryRepository
         }
         List<String> lines;
         try (Stream<String> fileLines = Files.lines(path)) {
-            lines = fileLines.collect(Collectors.toList());
+            lines = fileLines.toList();
         } catch (IOException e) {
             throw new RepositoryException("Error while reading the file " + path, e);
         }
