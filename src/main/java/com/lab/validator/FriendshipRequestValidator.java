@@ -19,5 +19,8 @@ public class FriendshipRequestValidator implements Validator<FriendshipRequest>
         if(entity.getDate().isAfter(LocalDateTime.now())){
             errors.append("The date request must not be in the future");
         }
+        if(!errors.isEmpty()){
+            throw new ValidationException(errors.toString());
+        }
     }
 }
