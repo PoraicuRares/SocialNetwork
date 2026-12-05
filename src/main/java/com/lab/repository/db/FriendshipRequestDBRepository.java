@@ -68,4 +68,9 @@ public class FriendshipRequestDBRepository extends AbstractDBRepository<Long, Fr
         preparedStatement.setString(1 ,entity.getStatus().toString());
         preparedStatement.setLong(2,entity.getId());
     }
+
+    @Override
+    protected void readGeneratedIds(ResultSet resultSet, FriendshipRequest entity) throws SQLException {
+        entity.setId(resultSet.getLong("id"));
+    }
 }
