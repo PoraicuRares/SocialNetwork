@@ -37,15 +37,16 @@ public class StartApplication extends Application {
     /**
      * Called by JavaFX after it starts; builds the services and shows the main window.
      * If the application cannot start, the reason is shown in an error window
+     *
      * @param primaryStage the main window, created by JavaFX
      */
     @Override
-    public void start(Stage primaryStage){
-        try{
+    public void start(Stage primaryStage) {
+        try {
             RepositoryFactory repositoryFactory = RepositoryFactory.getInstance(CONFIG_FILE);
             showMainWindow(primaryStage, repositoryFactory);
         } catch (IllegalArgumentException | RepositoryException | IOException e) {
-            MessageAlert.showErrorMessage(null , "The application cannot start" , e.getMessage());
+            MessageAlert.showErrorMessage(null, "The application cannot start", e.getMessage());
             Platform.exit();
         }
 
@@ -70,13 +71,13 @@ public class StartApplication extends Application {
         UserService userService = new UserService(userRepository);
         FriendshipService friendshipService = new FriendshipService(friendshipRepository);
         NetworkService networkService = new NetworkService(friendshipService, userService);
-        FriendshipRequestService requestService = new FriendshipRequestService(friendshipRequestRepository, friendshipService,userService);
+        FriendshipRequestService requestService = new FriendshipRequestService(friendshipRequestRepository, friendshipService, userService);
 
 
         FXMLLoader loader = new FXMLLoader(StartApplication.class.getResource(Views.MAIN));
         stage.setScene(new Scene(loader.load()));
         UserController userController = loader.getController();
-        userController.setServices(userService, networkService,friendshipService,requestService , repositoryFactory.getPageSize());
+        userController.setServices(userService, networkService, friendshipService, requestService, repositoryFactory.getPageSize());
         stage.setTitle("Social network");
         stage.show();
     }

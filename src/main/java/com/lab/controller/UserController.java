@@ -27,16 +27,26 @@ import java.io.IOException;
  */
 public class UserController implements Observer {
 
-    @FXML private TableView<User> userTable;
-    @FXML private TableColumn<User,Long> idColumn;
-    @FXML private TableColumn<User ,String> firstNameColumn;
-    @FXML private TableColumn<User,String> lastNameColumn;
-    @FXML private Button previousButton;
-    @FXML private Button nextButton;
-    @FXML private Label pageLabel;
-    @FXML private Button editButton;
-    @FXML private Button deleteButton;
-    @FXML private Button loginButton;
+    @FXML
+    private TableView<User> userTable;
+    @FXML
+    private TableColumn<User, Long> idColumn;
+    @FXML
+    private TableColumn<User, String> firstNameColumn;
+    @FXML
+    private TableColumn<User, String> lastNameColumn;
+    @FXML
+    private Button previousButton;
+    @FXML
+    private Button nextButton;
+    @FXML
+    private Label pageLabel;
+    @FXML
+    private Button editButton;
+    @FXML
+    private Button deleteButton;
+    @FXML
+    private Button loginButton;
 
     private UserService userService;
     private NetworkService networkService;
@@ -46,7 +56,7 @@ public class UserController implements Observer {
     private int pageSize;
 
     @FXML
-    private void initialize(){
+    private void initialize() {
         UserColumns.bind(idColumn, firstNameColumn, lastNameColumn);
 
         var noSelection = userTable.getSelectionModel().selectedItemProperty().isNull();
@@ -57,17 +67,18 @@ public class UserController implements Observer {
 
     /**
      * Gives the controller its service and shows the first page
+     *
      * @param userService the service that provides and changes the users
      * @param pageSize    the number of users on a page
      */
-    public void setServices(UserService userService , NetworkService networkService, FriendshipService friendshipService , FriendshipRequestService requestService, int pageSize){
+    public void setServices(UserService userService, NetworkService networkService, FriendshipService friendshipService, FriendshipRequestService requestService, int pageSize) {
         this.userService = userService;
-        this.networkService=networkService;
+        this.networkService = networkService;
         this.friendshipService = friendshipService;
-        this.requestService=requestService;
+        this.requestService = requestService;
         this.pageSize = pageSize;
         userService.addObserver(this);
-        userPaginator = new TablePaginator<>(userTable,pageLabel, previousButton, nextButton, pageSize,userService::findAllOnPage);
+        userPaginator = new TablePaginator<>(userTable, pageLabel, previousButton, nextButton, pageSize, userService::findAllOnPage);
         reloadUsers();
     }
 
@@ -79,80 +90,81 @@ public class UserController implements Observer {
         reloadUsers();
     }
 
-    private void reloadUsers(){
-        try{
+    private void reloadUsers() {
+        try {
             userPaginator.reload();
-        }catch (RepositoryException e){
+        } catch (RepositoryException e) {
             Window window = userTable.getScene() == null ? null : userTable.getScene().getWindow();
-            MessageAlert.showErrorMessage(window , "Error" , "The users cannot be loaded " + e.getMessage());
+            MessageAlert.showErrorMessage(window, "Error", "The users cannot be loaded " + e.getMessage());
         }
     }
 
     @FXML
-    private void onAdd(){
+    private void onAdd() {
         openForm(null, "Add user");
     }
 
     @FXML
-    private void onEdit(){
+    private void onEdit() {
         User selected = userTable.getSelectionModel().getSelectedItem();
-        if(selected!= null){
-            openForm(selected,"Edit user");
+        if (selected != null) {
+            openForm(selected, "Edit user");
         }
     }
 
     @FXML
-    private void onDelete(){
+    private void onDelete() {
         User selected = userTable.getSelectionModel().getSelectedItem();
-        if(selected==null)
+        if (selected == null)
             return;
         Window window = userTable.getScene().getWindow();
-        String text = selected.getFirstName() + " " + selected.getLastName() ;
-        if(!MessageAlert.confirm(window , "Delete user" , "Delete user \"" + text + "\" ?" ))
+        String text = selected.getFirstName() + " " + selected.getLastName();
+        if (!MessageAlert.confirm(window, "Delete user", "Delete user \"" + text + "\" ?"))
             return;
-        try{
+        try {
             networkService.deleteUser(selected.getId());
-            MessageAlert.showMessage(window , "User deleted" , "User \"" + text + "\" was deleted");
-        }catch (ServiceException|RepositoryException e){
-            MessageAlert.showErrorMessage(window , "Deletion failed" , "Error while deleting : " +e.getMessage());
+            MessageAlert.showMessage(window, "User deleted", "User \"" + text + "\" was deleted");
+        } catch (ServiceException | RepositoryException e) {
+            MessageAlert.showErrorMessage(window, "Deletion failed", "Error while deleting : " + e.getMessage());
         }
     }
 
     @FXML
-    private void onLogin(){
+    private void onLogin() {
         User selected = userTable.getSelectionModel().getSelectedItem();
-        if(selected == null){
+        if (selected == null) {
             return;
         }
         Window window = userTable.getScene().getWindow();
-        try{
+        try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(Views.USER_PROFILE));
             Stage profileWindow = new Stage();
             profileWindow.setScene(new Scene(loader.load()));
             UserProfileController profileController = loader.getController();
-            profileController.setServices(selected,userService,networkService,friendshipService,requestService,pageSize);
-            profileWindow.setTitle("Logged in as " + selected.getFirstName() + " " +selected.getLastName());
+            profileController.setServices(selected, userService, networkService, friendshipService, requestService, pageSize);
+            profileWindow.setTitle("Logged in as " + selected.getFirstName() + " " + selected.getLastName());
             profileWindow.initOwner(window);
             profileWindow.setOnHidden(event -> profileController.stopListening());
             profileWindow.show();
         } catch (IOException e) {
-            MessageAlert.showErrorMessage(window,"Error" , "The profile window cannot be opened " + e.getMessage());
+            MessageAlert.showErrorMessage(window, "Error", "The profile window cannot be opened " + e.getMessage());
         }
     }
-    private void openForm(User user , String title){
-        try{
+
+    private void openForm(User user, String title) {
+        try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource(Views.USER_FORM));
             Stage dialog = new Stage();
             dialog.setScene(new Scene(loader.load()));
             UserFormController formController = loader.getController();
-            formController.setService(userService,user);
+            formController.setService(userService, user);
             dialog.setTitle(title);
             dialog.initOwner(userTable.getScene().getWindow());
             dialog.initModality(Modality.WINDOW_MODAL);
             dialog.setResizable(false);
             dialog.showAndWait();
         } catch (IOException e) {
-            MessageAlert.showErrorMessage(userTable.getScene().getWindow(),"Error" , "The form cannot be opened " + e.getMessage());
+            MessageAlert.showErrorMessage(userTable.getScene().getWindow(), "Error", "The form cannot be opened " + e.getMessage());
         }
     }
 }

@@ -35,7 +35,7 @@ public class RepositoryFactory {
 
     private final Map<RepositoryType, Function<Validator<User>, PagingRepository<Long, User>>> userRepositoryCreators;
     private final Map<RepositoryType, Function<Validator<Friendship>, Repository<Tuple<Long, Long>, Friendship>>> friendshipRepositoryCreators;
-    private final Map<RepositoryType,Function<Validator<FriendshipRequest> , Repository<Long, FriendshipRequest>>> friendshipRequestRepositoryCreators;
+    private final Map<RepositoryType, Function<Validator<FriendshipRequest>, Repository<Long, FriendshipRequest>>> friendshipRequestRepositoryCreators;
 
     private RepositoryFactory(String configFile) {
         properties = loadProperties(configFile);
@@ -113,10 +113,10 @@ public class RepositoryFactory {
         );
     }
 
-    private Map<RepositoryType,Function<Validator<FriendshipRequest> , Repository<Long, FriendshipRequest>>> buildFriendshipRequestRepositoryCreators(){
+    private Map<RepositoryType, Function<Validator<FriendshipRequest>, Repository<Long, FriendshipRequest>>> buildFriendshipRequestRepositoryCreators() {
         return Map.of(
-            RepositoryType.DATABASE,validator-> new FriendshipRequestDBRepository(validator,
-                        getRequiredProperty("db.url"), getRequiredProperty("db.user") , getRequiredProperty("db.password"))
+                RepositoryType.DATABASE, validator -> new FriendshipRequestDBRepository(validator,
+                        getRequiredProperty("db.url"), getRequiredProperty("db.user"), getRequiredProperty("db.password"))
         );
     }
 
@@ -150,8 +150,8 @@ public class RepositoryFactory {
         return create(friendshipRepositoryCreators, validator);
     }
 
-    public Repository<Long,FriendshipRequest> createFriendshipRequestRepository(Validator<FriendshipRequest> validator){
-        return create(friendshipRequestRepositoryCreators , validator);
+    public Repository<Long, FriendshipRequest> createFriendshipRequestRepository(Validator<FriendshipRequest> validator) {
+        return create(friendshipRequestRepositoryCreators, validator);
     }
 
     public int getPageSize() {

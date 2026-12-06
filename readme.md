@@ -60,3 +60,39 @@ The services and repositories use streams instead of loops over collections. The
 The current implementation uses **Simple Factory**. This slightly breaks the OCP principle because, if in the future we want to add XML persistence, we would have to modify the code in RepositoryFactory to add another entry for XML in the maps of creator functions.
 
 If I had implemented **Abstract Factory**, I would have created an `IRepositoryFactory` interface and separate classes (FileFactory, DbFactory). That way, for XML I would simply create a new XmlFactory class, fully respecting OCP. I still chose Simple Factory because it is flexible enough for a small project, and the abstract version would add unnecessary complexity.
+
+## Graphical interface (JavaFX)
+
+The console interface was replaced by a JavaFX interface. JavaFX is added with the
+`org.openjfx.javafxplugin` Gradle plugin (modules `javafx.controls` and `javafx.fxml`), and the
+application is a Java module (`module-info.java`) that opens the controller package to `javafx.fxml`
+and the domain package to `javafx.base`. `StartApplication` builds the repositories through the
+`RepositoryFactory`, builds the services and gives them to the controllers through setters, because
+the controllers are created by the `FXMLLoader`. The views are in `resources/com/lab/views`.
+
+## Observer
+
+The services that change data (`UserService`, `FriendshipService`, `FriendshipRequestService`) extend
+`AbstractObservable` and call `notifyObservers()` after every successful change. The controllers
+implement `Observer` and reload their tables in `update()`, so a window is refreshed even when the
+change was made in another window. The observer does not receive an event object: every controller
+reloads its whole page, so it does not need to know what changed. `NetworkService` is not observable,
+because it does not change data itself; it calls `UserService` and `FriendshipService`, which notify.
+A profile window removes itself from the observers when it is closed.
+
+## Friendship requests
+
+A friendship is created only when the invited user approves a request. `FriendshipRequestService`
+refuses a request to oneself, a request to an existing friend and a request when a PENDING request
+already exists between the two users, in either direction. Only the invited user can answer, and only
+once. After a rejection, a new request can be sent. When a request is approved, the friendship is
+saved before the status is changed, so a failed save leaves the request PENDING. The checks are made
+in the service and not only in the interface, so the rules hold whatever calls the service.
+Friendship requests are stored only in the database (`friend_requests` table); with the MEMORY and
+FILE storages the factory refuses to create their repository.
+
+## Error handling in the interface
+
+Every validation, service and repository exception is caught in the controllers and shown in a
+`MessageAlert` window, without a stack trace. The exceptions are caught by name; programming errors
+are not caught, so they are found and fixed instead of being hidden.

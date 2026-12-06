@@ -24,71 +24,72 @@ public class FriendshipRequestService extends AbstractObservable {
         this.userService = userService;
     }
 
-    public FriendshipRequest sendRequest(Long fromId , Long toId){
+    public FriendshipRequest sendRequest(Long fromId, Long toId) {
         requireUser(fromId);
         requireUser(toId);
-        if(fromId.equals(toId)){
+        if (fromId.equals(toId)) {
             throw new ServiceException("You cannot send a friendship request to yourself");
         }
-        if(friendshipService.getFriendsId(fromId).contains(toId)){
+        if (friendshipService.getFriendsId(fromId).contains(toId)) {
             throw new ServiceException("You are already friends with user " + toId);
         }
-        if(existsPendingBetween(fromId, toId)){
+        if (existsPendingBetween(fromId, toId)) {
             throw new ServiceException("There is already a pending request between users " + fromId + " and " + toId);
         }
-        FriendshipRequest request = new FriendshipRequest(fromId,toId);
+        FriendshipRequest request = new FriendshipRequest(fromId, toId);
         requestRepository.save(request);
         notifyObservers();
         return request;
     }
 
-    public FriendshipRequest approve(Long requestId , Long currentUserId){
-        FriendshipRequest request = requireAnswerable(requestId,currentUserId);
-        friendshipService.add(request.getFromId() , request.getToId());
+    public FriendshipRequest approve(Long requestId, Long currentUserId) {
+        FriendshipRequest request = requireAnswerable(requestId, currentUserId);
+        friendshipService.add(request.getFromId(), request.getToId());
         return changeStatus(request, FriendshipRequestStatus.APPROVED);
     }
 
-    public FriendshipRequest reject(Long requestId , Long currentUserId){
+    public FriendshipRequest reject(Long requestId, Long currentUserId) {
         FriendshipRequest request = requireAnswerable(requestId, currentUserId);
         return changeStatus(request, FriendshipRequestStatus.REJECTED);
     }
 
-    public List<FriendshipRequest> findReceivedRequests(Long userId){
+    public List<FriendshipRequest> findReceivedRequests(Long userId) {
         return requestRepository.stream()
-                .filter(request->request.getStatus() == FriendshipRequestStatus.PENDING)
+                .filter(request -> request.getStatus() == FriendshipRequestStatus.PENDING)
                 .filter(request -> request.getToId().equals(userId))
                 .sorted(Comparator.comparing(FriendshipRequest::getDate).reversed())
                 .toList();
     }
 
-    private FriendshipRequest changeStatus(FriendshipRequest request , FriendshipRequestStatus status){
+    private FriendshipRequest changeStatus(FriendshipRequest request, FriendshipRequestStatus status) {
         request.setStatus(status);
         requestRepository.update(request);
         notifyObservers();
         return request;
     }
 
-    private FriendshipRequest requireAnswerable(Long requestId , Long currentUserId){
+    private FriendshipRequest requireAnswerable(Long requestId, Long currentUserId) {
         FriendshipRequest request = requestRepository.findOne(requestId)
-                .orElseThrow(() -> new ServiceException("There is no friendship request with id " +requestId));
-        if(!request.getToId().equals(currentUserId)){
+                .orElseThrow(() -> new ServiceException("There is no friendship request with id " + requestId));
+        if (!request.getToId().equals(currentUserId)) {
             throw new ServiceException("Only the invited user can answer this request");
         }
-        if(request.getStatus() != FriendshipRequestStatus.PENDING){
+        if (request.getStatus() != FriendshipRequestStatus.PENDING) {
             throw new ServiceException("This request was already answered: " + request.getStatus());
         }
         return request;
     }
 
-    private boolean existsPendingBetween(Long firstId, Long secondId){
+    private boolean existsPendingBetween(Long firstId, Long secondId) {
         return requestRepository.stream()
-                .filter(request->request.getStatus() == FriendshipRequestStatus.PENDING)
-                .anyMatch(request->
+                .filter(request -> request.getStatus() == FriendshipRequestStatus.PENDING)
+                .anyMatch(request ->
                         (request.getFromId().equals(firstId) && request.getToId().equals(secondId))
-                        || (request.getFromId().equals(secondId) && request.getToId().equals(firstId)));
+                                || (request.getFromId().equals(secondId) && request.getToId().equals(firstId)));
     }
-    private void requireUser(Long userId){
+
+    private void requireUser(Long userId) {
         userService.findOne(userId)
-                .orElseThrow(()-> new ServiceException("There is no user with id " + userId));
+                .orElseThrow(() -> new ServiceException("There is no user with id " + userId));
     }
 }

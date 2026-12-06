@@ -2,7 +2,11 @@ package com.lab.domain;
 
 import java.time.LocalDateTime;
 
-public class FriendshipRequest extends  Entity<Long>{
+/**
+ * A request sent by one user to another to become friends.
+ * It starts as {@link FriendshipRequestStatus#PENDING} and is answered once, only by the invited user.
+ */
+public class FriendshipRequest extends Entity<Long> {
     private final Long fromId;
     private final Long toId;
     private FriendshipRequestStatus status;
@@ -10,12 +14,12 @@ public class FriendshipRequest extends  Entity<Long>{
 
     public FriendshipRequest(Long fromId, Long toId) {
         this.fromId = fromId;
-        this.toId=toId;
+        this.toId = toId;
         this.status = FriendshipRequestStatus.PENDING;
         this.date = LocalDateTime.now();
     }
 
-    public FriendshipRequest(Long id , Long fromId, Long toId, FriendshipRequestStatus status, LocalDateTime date) {
+    public FriendshipRequest(Long id, Long fromId, Long toId, FriendshipRequestStatus status, LocalDateTime date) {
         super.setId(id);
         this.fromId = fromId;
         this.toId = toId;

@@ -12,9 +12,10 @@ import java.util.function.BiFunction;
 /**
  * Shows the elements of a table one page at a time, with a "Page x of y" label
  * and previous / next buttons that are disabled at the first and at the last page
+ *
  * @param <T> the type of the elements in the table
  */
-public class TablePaginator <T>{
+public class TablePaginator<T> {
     private final ObservableList<T> elementsOnPage = FXCollections.observableArrayList();
     private final Label pageLabel;
     private final Button previousButton;
@@ -24,7 +25,7 @@ public class TablePaginator <T>{
     private int pageNumber;
     private int totalPages;
 
-    public TablePaginator(TableView<T> table , Label pageLabel, Button previousButton, Button nextButton, int pageSize, BiFunction<Integer, Integer, Page<T>> loadPage) {
+    public TablePaginator(TableView<T> table, Label pageLabel, Button previousButton, Button nextButton, int pageSize, BiFunction<Integer, Integer, Page<T>> loadPage) {
         this.pageLabel = pageLabel;
         this.previousButton = previousButton;
         this.nextButton = nextButton;
@@ -41,10 +42,10 @@ public class TablePaginator <T>{
      *
      * @throws com.lab.exceptions.RepositoryException if the storage cannot be accessed
      */
-    public void reload(){
+    public void reload() {
         Page<T> page = loadPage.apply(pageNumber, pageSize);
         totalPages = Math.max(1, (page.totalNumberOfElements() + pageSize - 1) / pageSize);
-        if(pageNumber >= totalPages){
+        if (pageNumber >= totalPages) {
             pageNumber = totalPages - 1;
             page = loadPage.apply(pageNumber, pageSize);
         }
@@ -55,8 +56,8 @@ public class TablePaginator <T>{
         nextButton.setDisable(pageNumber == totalPages - 1);
     }
 
-    private void goToPage(int newPageNumber){
-        if(newPageNumber >=0 && newPageNumber < totalPages){
+    private void goToPage(int newPageNumber) {
+        if (newPageNumber >= 0 && newPageNumber < totalPages) {
             pageNumber = newPageNumber;
             reload();
         }

@@ -26,7 +26,7 @@ import java.util.stream.Stream;
 /**
  * Service class responsible for managing friendship relations between users
  */
-public class FriendshipService  extends AbstractObservable {
+public class FriendshipService extends AbstractObservable {
     private final Repository<Tuple<Long, Long>, Friendship> friendRepository;
     private static final Comparator<Friendship> BY_USERS_IDS =
             Comparator.comparing((Friendship f) -> f.getId().getLeft())
