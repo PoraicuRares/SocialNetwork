@@ -1,0 +1,13 @@
+module:com.lab
+com.lab
+com.lab.controller
+com.lab.domain
+com.lab.exceptions
+com.lab.repository
+com.lab.repository.db
+com.lab.repository.factory
+com.lab.repository.file
+com.lab.service
+com.lab.util.observer
+com.lab.util.paging
+com.lab.validator
