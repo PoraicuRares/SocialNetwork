@@ -1,7 +1,7 @@
 package com.lab.repository.db;
 
 import com.lab.domain.FriendshipRequest;
-import com.lab.domain.FriendshipStatus;
+import com.lab.domain.FriendshipRequestStatus;
 import com.lab.validator.Validator;
 
 import java.sql.PreparedStatement;
@@ -45,7 +45,7 @@ public class FriendshipRequestDBRepository extends AbstractDBRepository<Long, Fr
                 resultSet.getLong("id"),
                 resultSet.getLong("from_id"),
                 resultSet.getLong("to_id"),
-                FriendshipStatus.valueOf(resultSet.getString("status")),
+                FriendshipRequestStatus.valueOf(resultSet.getString("status")),
                 resultSet.getObject("date" , LocalDateTime.class)
         );
     }
@@ -59,13 +59,13 @@ public class FriendshipRequestDBRepository extends AbstractDBRepository<Long, Fr
     protected void setInsertParameters(PreparedStatement preparedStatement, FriendshipRequest entity) throws SQLException {
         preparedStatement.setLong(1,entity.getFromId());
         preparedStatement.setLong(2,entity.getToId());
-        preparedStatement.setString(3,entity.getStatus().toString());
+        preparedStatement.setString(3,entity.getStatus().name());
         preparedStatement.setObject(4,entity.getDate());
     }
 
     @Override
     protected void setUpdateParameters(PreparedStatement preparedStatement, FriendshipRequest entity) throws SQLException {
-        preparedStatement.setString(1 ,entity.getStatus().toString());
+        preparedStatement.setString(1 ,entity.getStatus().name());
         preparedStatement.setLong(2,entity.getId());
     }
 

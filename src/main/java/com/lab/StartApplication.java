@@ -76,7 +76,7 @@ public class StartApplication extends Application {
         FXMLLoader loader = new FXMLLoader(StartApplication.class.getResource(Views.MAIN));
         stage.setScene(new Scene(loader.load()));
         UserController userController = loader.getController();
-        userController.setService(userService, networkService,friendshipService,requestService , repositoryFactory.getPageSize());
+        userController.setServices(userService, networkService,friendshipService,requestService , repositoryFactory.getPageSize());
         stage.setTitle("Social network");
         stage.show();
     }

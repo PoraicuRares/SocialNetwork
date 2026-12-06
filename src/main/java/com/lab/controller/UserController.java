@@ -60,7 +60,7 @@ public class UserController implements Observer {
      * @param userService the service that provides and changes the users
      * @param pageSize    the number of users on a page
      */
-    public void setService(UserService userService , NetworkService networkService, FriendshipService friendshipService , FriendshipRequestService requestService,int pageSize){
+    public void setServices(UserService userService , NetworkService networkService, FriendshipService friendshipService , FriendshipRequestService requestService, int pageSize){
         this.userService = userService;
         this.networkService=networkService;
         this.friendshipService = friendshipService;
@@ -130,7 +130,7 @@ public class UserController implements Observer {
             Stage profileWindow = new Stage();
             profileWindow.setScene(new Scene(loader.load()));
             UserProfileController profileController = loader.getController();
-            profileController.setService(selected,userService,networkService,friendshipService,requestService,pageSize);
+            profileController.setServices(selected,userService,networkService,friendshipService,requestService,pageSize);
             profileWindow.setTitle("Logged in as " + selected.getFirstName() + " " +selected.getLastName());
             profileWindow.initOwner(window);
             profileWindow.setOnHidden(event -> profileController.stopListening());

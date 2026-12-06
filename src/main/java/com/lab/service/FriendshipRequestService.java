@@ -1,7 +1,7 @@
 package com.lab.service;
 
 import com.lab.domain.FriendshipRequest;
-import com.lab.domain.FriendshipStatus;
+import com.lab.domain.FriendshipRequestStatus;
 import com.lab.exceptions.ServiceException;
 import com.lab.repository.Repository;
 import com.lab.util.observer.AbstractObservable;
@@ -45,23 +45,23 @@ public class FriendshipRequestService extends AbstractObservable {
     public FriendshipRequest approve(Long requestId , Long currentUserId){
         FriendshipRequest request = requireAnswerable(requestId,currentUserId);
         friendshipService.add(request.getFromId() , request.getToId());
-        return changeStatus(request, FriendshipStatus.APPROVED);
+        return changeStatus(request, FriendshipRequestStatus.APPROVED);
     }
 
     public FriendshipRequest reject(Long requestId , Long currentUserId){
         FriendshipRequest request = requireAnswerable(requestId, currentUserId);
-        return changeStatus(request,FriendshipStatus.REJECTED);
+        return changeStatus(request, FriendshipRequestStatus.REJECTED);
     }
 
     public List<FriendshipRequest> findReceivedRequests(Long userId){
         return requestRepository.stream()
-                .filter(request->request.getStatus() == FriendshipStatus.PENDING)
+                .filter(request->request.getStatus() == FriendshipRequestStatus.PENDING)
                 .filter(request -> request.getToId().equals(userId))
                 .sorted(Comparator.comparing(FriendshipRequest::getDate).reversed())
                 .toList();
     }
 
-    private FriendshipRequest changeStatus(FriendshipRequest request ,FriendshipStatus status){
+    private FriendshipRequest changeStatus(FriendshipRequest request , FriendshipRequestStatus status){
         request.setStatus(status);
         requestRepository.update(request);
         notifyObservers();
@@ -74,7 +74,7 @@ public class FriendshipRequestService extends AbstractObservable {
         if(!request.getToId().equals(currentUserId)){
             throw new ServiceException("Only the invited user can answer this request");
         }
-        if(request.getStatus() != FriendshipStatus.PENDING){
+        if(request.getStatus() != FriendshipRequestStatus.PENDING){
             throw new ServiceException("This request was already answered: " + request.getStatus());
         }
         return request;
@@ -82,7 +82,7 @@ public class FriendshipRequestService extends AbstractObservable {
 
     private boolean existsPendingBetween(Long firstId, Long secondId){
         return requestRepository.stream()
-                .filter(request->request.getStatus() == FriendshipStatus.PENDING)
+                .filter(request->request.getStatus() == FriendshipRequestStatus.PENDING)
                 .anyMatch(request->
                         (request.getFromId().equals(firstId) && request.getToId().equals(secondId))
                         || (request.getFromId().equals(secondId) && request.getToId().equals(firstId)));

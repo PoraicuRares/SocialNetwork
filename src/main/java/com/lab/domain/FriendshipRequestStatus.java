@@ -1,6 +1,6 @@
 package com.lab.domain;
 
-public enum FriendshipStatus {
+public enum FriendshipRequestStatus {
     PENDING,
     APPROVED,
     REJECTED

@@ -38,7 +38,7 @@
             </VBox>
 
             <VBox spacing="8" HBox.hgrow="ALWAYS">
-                <Label text = "Friendship request received"/>
+                <Label text = "Friendship requests received"/>
                 <TableView fx:id="requestsTable" VBox.vgrow="ALWAYS">
                     <placeholder><Label text="No requests"/> </placeholder>
                     <columns>

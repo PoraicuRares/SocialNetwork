@@ -1,7 +1,7 @@
 package com.lab.controller;
 
 import com.lab.domain.FriendshipRequest;
-import com.lab.domain.FriendshipStatus;
+import com.lab.domain.FriendshipRequestStatus;
 import com.lab.domain.User;
 import com.lab.exceptions.RepositoryException;
 import com.lab.exceptions.ServiceException;
@@ -75,17 +75,17 @@ public class UserProfileController implements Observer {
         UserColumns.bind(otherIdColumn, otherFirstNameColumn, otherLastNameColumn);
         otherUsersTable.setItems(otherUsers);
 
-        var noAnswerable = Bindings.createBooleanBinding(
+        var notAnswerable = Bindings.createBooleanBinding(
                 () -> requestsTable.getSelectionModel().getSelectedItem() == null
-                        || requestsTable.getSelectionModel().getSelectedItem().getStatus() != FriendshipStatus.PENDING,
+                        || requestsTable.getSelectionModel().getSelectedItem().getStatus() != FriendshipRequestStatus.PENDING,
                 requestsTable.getSelectionModel().selectedItemProperty());
-        approveButton.disableProperty().bind(noAnswerable);
-        rejectButton.disableProperty().bind(noAnswerable);
+        approveButton.disableProperty().bind(notAnswerable);
+        rejectButton.disableProperty().bind(notAnswerable);
         sendRequestButton.disableProperty().bind(otherUsersTable.getSelectionModel().selectedItemProperty().isNull());
     }
 
-    public void setService(User user,UserService userService, NetworkService networkService,
-                           FriendshipService friendshipService,FriendshipRequestService requestService,int pageSize){
+    public void setServices(User user, UserService userService, NetworkService networkService,
+                            FriendshipService friendshipService, FriendshipRequestService requestService, int pageSize){
         this.currentUser = user;
         this.userService=userService;
         this.networkService =networkService;
@@ -156,7 +156,7 @@ public class UserProfileController implements Observer {
 
     private void reload(){
         try{
-            currentUserLabel.setText("Logged as " +nameOf(currentUser.getId()));
+            currentUserLabel.setText("Logged in as " +nameOf(currentUser.getId()));
             friendsPaginator.reload();
             receivedRequests.setAll(requestService.findReceivedRequests(currentUser.getId()));
             otherUsers.setAll(findOtherUsers());
