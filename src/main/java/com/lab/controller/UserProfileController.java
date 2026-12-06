@@ -10,7 +10,6 @@ import com.lab.service.FriendshipService;
 import com.lab.service.NetworkService;
 import com.lab.service.UserService;
 import com.lab.util.observer.Observer;
-import com.lab.util.paging.Page;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -54,7 +53,6 @@ public class UserProfileController implements Observer {
     @FXML private TableColumn<User , String> otherLastNameColumn;
     @FXML private Button sendRequestButton;
 
-    private final ObservableList<User> friendsOnPage = FXCollections.observableArrayList();
     private final ObservableList<FriendshipRequest> receivedRequests = FXCollections.observableArrayList();
     private final ObservableList<User> otherUsers = FXCollections.observableArrayList();
 
@@ -64,16 +62,14 @@ public class UserProfileController implements Observer {
     private FriendshipService friendshipService;
     private FriendshipRequestService requestService;
 
+    private TablePaginator<User> friendsPaginator;
     private int pageSize;
-    private int friendsPageNumber = 0;
-    private int friendsTotalPages = 1;
 
     @FXML
     private void initialize(){
         friendIdColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         friendFirstNameColumn.setCellValueFactory(new PropertyValueFactory<>("firstName"));
         friendLastNameColumn.setCellValueFactory(new PropertyValueFactory<>("lastName"));
-        friendsTable.setItems(friendsOnPage);
 
         requestFromColumn.setCellValueFactory(cell -> new SimpleStringProperty(nameOf(cell.getValue().getFromId())));
         requestDateColumn.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getDate().format(DATE_FORMAT)));
@@ -104,6 +100,8 @@ public class UserProfileController implements Observer {
         userService.addObserver(this);
         friendshipService.addObserver(this);
         requestService.addObserver(this);
+        friendsPaginator = new TablePaginator<>(friendsTable,friendsPageLabel, previousFriendsButton, nextFriendsButton, pageSize,
+                (pageNumber , size) -> networkService.findFriendsOnPage(currentUser.getId() , pageNumber , size));
         reload();
     }
 
@@ -126,21 +124,7 @@ public class UserProfileController implements Observer {
         }
     }
 
-    @FXML
-    private void onPreviousFriends(){
-        if(friendsPageNumber > 0){
-            friendsPageNumber--;
-            loadFriendsPage();
-        }
-    }
 
-    @FXML
-    private void onNextFriends(){
-        if(friendsPageNumber < friendsTotalPages - 1){
-            friendsPageNumber++;
-            loadFriendsPage();
-        }
-    }
 
     @FXML
     private void onApprove(){
@@ -178,7 +162,7 @@ public class UserProfileController implements Observer {
     private void reload(){
         try{
             currentUserLabel.setText("Logged as " +nameOf(currentUser.getId()));
-            loadFriendsPage();
+            friendsPaginator.reload();
             receivedRequests.setAll(requestService.findReceivedRequests(currentUser.getId()));
             otherUsers.setAll(findOtherUsers());
         }catch (ServiceException | RepositoryException e){
@@ -194,19 +178,7 @@ public class UserProfileController implements Observer {
                 .toList();
     }
 
-    private void loadFriendsPage(){
-        Page<User> page = networkService.findFriendsOnPage(currentUser.getId(),friendsPageNumber,pageSize);
-        friendsTotalPages = Math.max(1,(page.totalNumberOfElements() + pageSize - 1)/pageSize);
-        if(friendsPageNumber >= friendsTotalPages){
-            friendsPageNumber = friendsTotalPages - 1;
-            page = networkService.findFriendsOnPage(currentUser.getId(),friendsPageNumber,pageSize);
-        }
-        friendsOnPage.clear();
-        page.elementsOnPage().forEach(friendsOnPage::add);
-        friendsPageLabel.setText("Page " + (friendsPageNumber + 1) + "/" + friendsTotalPages);
-        previousFriendsButton.setDisable(friendsPageNumber == 0);
-        nextFriendsButton.setDisable(friendsPageNumber == friendsTotalPages - 1);
-    }
+
 
     private String nameOf(Long userId){
         return userService.findOne(userId)

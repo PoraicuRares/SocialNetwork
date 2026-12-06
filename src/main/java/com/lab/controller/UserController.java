@@ -42,22 +42,18 @@ public class UserController implements Observer {
     @FXML private Button deleteButton;
     @FXML private Button loginButton;
 
-    private final ObservableList<User> usersOnPage = FXCollections.observableArrayList();
     private UserService userService;
     private NetworkService networkService;
     private FriendshipService friendshipService;
     private FriendshipRequestService requestService;
-
+    private TablePaginator<User> userPaginator;
     private int pageSize;
-    private int pageNumber = 0;
-    private int totalPages = 1;
 
     @FXML
     private void initialize(){
         idColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
         firstNameColumn.setCellValueFactory(new PropertyValueFactory<>("firstName"));
         lastNameColumn.setCellValueFactory(new PropertyValueFactory<>("lastName"));
-        userTable.setItems(usersOnPage);
 
         var noSelection = userTable.getSelectionModel().selectedItemProperty().isNull();
         editButton.disableProperty().bind(noSelection);
@@ -77,7 +73,8 @@ public class UserController implements Observer {
         this.requestService=requestService;
         this.pageSize = pageSize;
         userService.addObserver(this);
-        loadPage();
+        userPaginator = new TablePaginator<>(userTable,pageLabel, previousButton, nextButton, pageSize,userService::findAllOnPage);
+        reloadUsers();
     }
 
     /**
@@ -85,43 +82,16 @@ public class UserController implements Observer {
      */
     @Override
     public void update() {
-        loadPage();
+        reloadUsers();
     }
 
-    @FXML
-    private void onPrevious(){
-        if(pageNumber > 0){
-            pageNumber--;
-            loadPage();
-        }
-    }
-
-    @FXML
-    private void onNext(){
-        if(pageNumber < totalPages -1){
-            pageNumber++;
-            loadPage();
-        }
-    }
-
-    private void loadPage(){
+    private void reloadUsers(){
         try{
-            Page<User> page = userService.findAllOnPage(pageNumber,pageSize);
-            totalPages = Math.max(1 , (page.totalNumberOfElements() + pageSize - 1)/pageSize);
-            if(pageNumber >=totalPages){
-                pageNumber = totalPages - 1;
-                page = userService.findAllOnPage(pageNumber,pageSize);
-            }
-            usersOnPage.clear();
-            page.elementsOnPage().forEach(usersOnPage::add);
-            pageLabel.setText("Page " + (pageNumber + 1) +"/" + totalPages);
-            previousButton.setDisable(pageNumber == 0);
-            nextButton.setDisable(pageNumber == totalPages - 1);
-        } catch (RepositoryException e) {
-            MessageAlert.showErrorMessage(userTable.getScene() == null ? null : userTable.getScene().getWindow() ,
-                    "Error" , "The users cannot be loaded " + e.getMessage());
+            userPaginator.reload();
+        }catch (RepositoryException e){
+            Window window = userTable.getScene() == null ? null : userTable.getScene().getWindow();
+            MessageAlert.showErrorMessage(window , "Error" , "The users cannot be loaded " + e.getMessage());
         }
-
     }
 
     @FXML

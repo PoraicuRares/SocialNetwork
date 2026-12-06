@@ -31,9 +31,9 @@
                     <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/> </columnResizePolicy>
                 </TableView>
                 <HBox spacing = "10" alignment="CENTER_LEFT">
-                    <Button fx:id="previousFriendsButton" text="Previous" onAction="#onPreviousFriends"/>
+                    <Button fx:id="previousFriendsButton" text="Previous" />
                     <Label fx:id="friendsPageLabel"/>
-                    <Button fx:id="nextFriendsButton" text="Next" onAction="#onNextFriends"/>
+                    <Button fx:id="nextFriendsButton" text="Next"/>
                 </HBox>
             </VBox>
 
