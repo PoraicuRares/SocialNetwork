@@ -19,7 +19,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
@@ -67,17 +66,13 @@ public class UserProfileController implements Observer {
 
     @FXML
     private void initialize(){
-        friendIdColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
-        friendFirstNameColumn.setCellValueFactory(new PropertyValueFactory<>("firstName"));
-        friendLastNameColumn.setCellValueFactory(new PropertyValueFactory<>("lastName"));
+        UserColumns.bind(friendIdColumn, friendFirstNameColumn, friendLastNameColumn);
 
         requestFromColumn.setCellValueFactory(cell -> new SimpleStringProperty(nameOf(cell.getValue().getFromId())));
         requestDateColumn.setCellValueFactory(cell->new SimpleStringProperty(cell.getValue().getDate().format(DATE_FORMAT)));
         requestsTable.setItems(receivedRequests);
 
-        otherIdColumn.setCellValueFactory(new PropertyValueFactory<>("id"));
-        otherFirstNameColumn.setCellValueFactory(new PropertyValueFactory<>("firstName"));
-        otherLastNameColumn.setCellValueFactory(new PropertyValueFactory<>("lastName"));
+        UserColumns.bind(otherIdColumn, otherFirstNameColumn, otherLastNameColumn);
         otherUsersTable.setItems(otherUsers);
 
         var noAnswerable = Bindings.createBooleanBinding(

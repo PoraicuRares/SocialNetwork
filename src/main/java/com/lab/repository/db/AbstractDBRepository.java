@@ -5,12 +5,7 @@ import com.lab.exceptions.RepositoryException;
 import com.lab.repository.Repository;
 import com.lab.validator.Validator;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
