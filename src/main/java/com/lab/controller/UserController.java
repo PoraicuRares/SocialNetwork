@@ -126,7 +126,7 @@ public class UserController implements Observer {
         }
         Window window = userTable.getScene().getWindow();
         try{
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/user-profile-view.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(Views.USER_PROFILE));
             Stage profileWindow = new Stage();
             profileWindow.setScene(new Scene(loader.load()));
             UserProfileController profileController = loader.getController();
@@ -141,7 +141,7 @@ public class UserController implements Observer {
     }
     private void openForm(User user , String title){
         try{
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/user-form-view.fxml"));
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(Views.USER_FORM));
             Stage dialog = new Stage();
             dialog.setScene(new Scene(loader.load()));
             UserFormController formController = loader.getController();

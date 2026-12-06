@@ -2,6 +2,7 @@ package com.lab;
 
 import com.lab.controller.MessageAlert;
 import com.lab.controller.UserController;
+import com.lab.controller.Views;
 import com.lab.domain.Friendship;
 import com.lab.domain.FriendshipRequest;
 import com.lab.domain.Tuple;
@@ -32,7 +33,6 @@ import java.io.IOException;
  */
 public class StartApplication extends Application {
     private static final String CONFIG_FILE = "config.properties";
-    private static final String MAIN_VIEW = "/user-view.fxml";
 
     /**
      * Called by JavaFX after it starts; builds the services and shows the main window.
@@ -73,7 +73,7 @@ public class StartApplication extends Application {
         FriendshipRequestService requestService = new FriendshipRequestService(friendshipRequestRepository, friendshipService,userService);
 
 
-        FXMLLoader loader = new FXMLLoader(StartApplication.class.getResource(MAIN_VIEW));
+        FXMLLoader loader = new FXMLLoader(StartApplication.class.getResource(Views.MAIN));
         stage.setScene(new Scene(loader.load()));
         UserController userController = loader.getController();
         userController.setService(userService, networkService,friendshipService,requestService , repositoryFactory.getPageSize());
