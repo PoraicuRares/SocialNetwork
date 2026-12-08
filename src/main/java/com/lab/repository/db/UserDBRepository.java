@@ -11,6 +11,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,12 +42,12 @@ public class UserDBRepository extends AbstractDBRepository<Long, User> implement
 
     @Override
     protected String insertSql() {
-        return "INSERT INTO users(first_name,last_name) VALUES(?,?)";
+        return "INSERT INTO users(first_name,last_name,birth_date,email) VALUES(?,?,?,?)";
     }
 
     @Override
     protected String updateSql() {
-        return "UPDATE users SET first_name = ? ,last_name = ? WHERE id = ?";
+        return "UPDATE users SET first_name = ? ,last_name = ?, birth_date = ? , email = ? WHERE id = ?";
     }
 
     @Override
@@ -54,7 +55,9 @@ public class UserDBRepository extends AbstractDBRepository<Long, User> implement
         return new User(
                 resultSet.getLong("id"),
                 resultSet.getString("first_name"),
-                resultSet.getString("last_name")
+                resultSet.getString("last_name"),
+                resultSet.getObject("birth_date", LocalDate.class),
+                resultSet.getString("email")
         );
     }
 
@@ -67,13 +70,14 @@ public class UserDBRepository extends AbstractDBRepository<Long, User> implement
     protected void setInsertParameters(PreparedStatement preparedStatement, User entity) throws SQLException {
         preparedStatement.setString(1, entity.getFirstName());
         preparedStatement.setString(2, entity.getLastName());
+        preparedStatement.setObject(3, entity.getBirthDate());
+        preparedStatement.setString(4, entity.getEmail());
     }
 
     @Override
     protected void setUpdateParameters(PreparedStatement preparedStatement, User entity) throws SQLException {
-        preparedStatement.setString(1, entity.getFirstName());
-        preparedStatement.setString(2, entity.getLastName());
-        preparedStatement.setLong(3, entity.getId());
+        setInsertParameters(preparedStatement, entity);
+        preparedStatement.setLong(5, entity.getId());
     }
 
     @Override

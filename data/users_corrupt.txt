@@ -1,5 +1,5 @@
-1;Ion;Popescu
-2;Ana
-3;vasile;Ionescu
-abc;Mihai;Eminescu
-4;Elena;Pop
+1;Ion;Popescu;1999-04-02;ion.popescu@example.com
+2;Ana;2001-01-01;ana@example.com
+3;vasile;Ionescu;2000-06-15;vasile.ionescu@example.com
+abc;Mihai;Eminescu;1998-09-30;mihai.eminescu@example.com
+4;Elena;Pop;2002-13-45;elena.pop@example.com

@@ -1,7 +1,9 @@
 CREATE TABLE users(
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY ,
     first_name VARCHAR NOT NULL,
-    last_name VARCHAR NOT NULL
+    last_name VARCHAR NOT NULL,
+    birth_date DATE NOT NULL,
+    email VARCHAR NOT NULL UNIQUE
 );
 
 CREATE TABLE friendships(

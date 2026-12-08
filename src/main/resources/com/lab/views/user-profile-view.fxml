@@ -5,7 +5,7 @@
 <?import javafx.scene.layout.*?>
 <BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.lab.controller.UserProfileController"
-            prefWidth="1100" prefHeight="450">
+            prefWidth="1400" prefHeight="450">
     <padding>
         <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
@@ -29,6 +29,8 @@
                         <TableColumn fx:id="friendIdColumn" text="Id" sortable="false"/>
                         <TableColumn fx:id="friendFirstNameColumn" text="First name" sortable="false"/>
                         <TableColumn fx:id="friendLastNameColumn" text="Last name" sortable="false"/>
+                        <TableColumn fx:id="friendAgeColumn" text="Age" sortable="false"/>
+                        <TableColumn fx:id="friendEmailColumn" text="Email" sortable="false"/>
                     </columns>
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
@@ -71,6 +73,8 @@
                         <TableColumn fx:id="otherIdColumn" text="Id" sortable="false"/>
                         <TableColumn fx:id="otherFirstNameColumn" text="First name" sortable="false"/>
                         <TableColumn fx:id="otherLastNameColumn" text="Last name" sortable="false"/>
+                        <TableColumn fx:id="otherAgeColumn" text="Age" sortable="false"/>
+                        <TableColumn fx:id="otherEmailColumn" text="Email" sortable="false"/>
                     </columns>
                     <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>

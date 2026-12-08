@@ -5,6 +5,7 @@ import com.lab.domain.Tuple;
 import com.lab.domain.User;
 import com.lab.exceptions.RepositoryException;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -26,13 +27,15 @@ public class LineConverters {
      */
     public static User parseUser(String line) {
         String[] attributes = line.split(";", -1);
-        if (attributes.length != 3)
+        if (attributes.length != 5)
             throw new RepositoryException("The line must contain 3 attributes delimited by ';'");
-        User user = new User();
-        user.setId(Long.parseLong(attributes[0].trim()));
-        user.setFirstName(attributes[1].trim());
-        user.setLastName(attributes[2].trim());
-        return user;
+        return new User(
+                Long.parseLong(attributes[0].trim()),
+                attributes[1].trim(),
+                attributes[2].trim(),
+                LocalDate.parse(attributes[3].trim()),
+                attributes[4].trim()
+        );
     }
 
     /**
@@ -42,7 +45,7 @@ public class LineConverters {
      * @return the text line
      */
     public static String formatUser(User user) {
-        return user.getId() + ";" + user.getFirstName() + ";" + user.getLastName();
+        return user.getId() + ";" + user.getFirstName() + ";" + user.getLastName() + ";" + user.getBirthDate() + ";" + user.getEmail();
     }
 
     /**

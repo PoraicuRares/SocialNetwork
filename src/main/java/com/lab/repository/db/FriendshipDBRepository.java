@@ -13,6 +13,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -96,7 +97,7 @@ public class FriendshipDBRepository extends AbstractDBRepository<Tuple<Long, Lon
     }
 
     private List<User> findFriendsOnPage(Connection connection, Long userId, Pageable pageable) {
-        String sql = "SELECT u.id , u.first_name ,u.last_name FROM friendships f INNER JOIN users u ON (f.id1 = ?  AND u.id = f.id2) OR (f.id2 = ? AND u.id = f.id1) ORDER BY u.id LIMIT ? OFFSET ?";
+        String sql = "SELECT u.id , u.first_name ,u.last_name , u.birth_date ,u.email FROM friendships f INNER JOIN users u ON (f.id1 = ?  AND u.id = f.id2) OR (f.id2 = ? AND u.id = f.id1) ORDER BY u.id LIMIT ? OFFSET ?";
         List<User> users = new ArrayList<>();
         try (PreparedStatement preparedStatement = connection.prepareStatement(sql)) {
             preparedStatement.setLong(1, userId);
@@ -107,7 +108,9 @@ public class FriendshipDBRepository extends AbstractDBRepository<Tuple<Long, Lon
                 while (resultSet.next()) {
                     User u = new User(
                             resultSet.getString("first_name"),
-                            resultSet.getString("last_name")
+                            resultSet.getString("last_name"),
+                            resultSet.getObject("birth_date", LocalDate.class),
+                            resultSet.getString("email")
                     );
                     u.setId(resultSet.getLong("id"));
                     users.add(u);

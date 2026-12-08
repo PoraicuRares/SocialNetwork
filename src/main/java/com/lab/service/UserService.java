@@ -35,8 +35,10 @@ public class UserService extends AbstractObservable {
      * @return the saved user, with the generated id set
      * @throws ValidationException if the user attributes are invalid
      * @throws RepositoryException if the user could not be saved
+     * @throws ServiceException    if the email is already used by another user.
      */
     public User add(User user) {
+        checkEmailIsFree(user.getEmail(), null);
         userRepository.save(user)
                 .ifPresent(existing -> {
                     throw new RepositoryException("A user with id " + existing.getId() + " already exists");
@@ -46,17 +48,16 @@ public class UserService extends AbstractObservable {
     }
 
     /**
-     * Changes the name of an existing user
+     * Changes the data of an existing user
      *
-     * @param id        the identifier of the user
-     * @param firstName the new first name
-     * @param lastName  the new last name
+     * @param user the user with the new data; its id selects the user to change
      * @return the updated user
-     * @throws ValidationException if the new names are invalid
+     * @throws ValidationException if the new data is invalid
      * @throws ServiceException    if there is no user with the given id
+     *                             or the email is already used by another user
      */
-    public User update(Long id, String firstName, String lastName) {
-        User user = new User(id, firstName, lastName);
+    public User update(User user) {
+        checkEmailIsFree(user.getEmail(), user.getId());
         userRepository.update(user)
                 .ifPresent(missing -> {
                     throw new ServiceException("There is no user with id " + missing.getId());
@@ -140,5 +141,16 @@ public class UserService extends AbstractObservable {
             throw new IllegalArgumentException("Page number or size invalid");
         }
         return userRepository.findAllOnPage(new Pageable(pageNumber, pageSize));
+    }
+
+    private void checkEmailIsFree(String email, Long ownId) {
+        if (email == null) {
+            return;
+        }
+        boolean taken = !userRepository.findAll(
+                u -> email.equalsIgnoreCase(u.getEmail()) && !u.getId().equals(ownId)
+        ).isEmpty();
+        if (taken)
+            throw new ServiceException("Email " + email + " is already taken");
     }
 }

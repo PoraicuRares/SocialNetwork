@@ -36,6 +36,10 @@ public class UserController implements Observer {
     @FXML
     private TableColumn<User, String> lastNameColumn;
     @FXML
+    private TableColumn<User, Integer> ageColumn;
+    @FXML
+    private TableColumn<User, String> emailColumn;
+    @FXML
     private Button previousButton;
     @FXML
     private Button nextButton;
@@ -57,7 +61,7 @@ public class UserController implements Observer {
 
     @FXML
     private void initialize() {
-        UserColumns.bind(idColumn, firstNameColumn, lastNameColumn);
+        UserColumns.bind(idColumn, firstNameColumn, lastNameColumn, ageColumn, emailColumn);
 
         var noSelection = userTable.getSelectionModel().selectedItemProperty().isNull();
         editButton.disableProperty().bind(noSelection);

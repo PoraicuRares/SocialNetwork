@@ -44,6 +44,10 @@ public class UserProfileController implements Observer {
     @FXML
     private TableColumn<User, String> friendLastNameColumn;
     @FXML
+    private TableColumn<User, Integer> friendAgeColumn;
+    @FXML
+    private TableColumn<User, String> friendEmailColumn;
+    @FXML
     private Button previousFriendsButton;
     @FXML
     private Button nextFriendsButton;
@@ -68,6 +72,10 @@ public class UserProfileController implements Observer {
     @FXML
     private TableColumn<User, String> otherLastNameColumn;
     @FXML
+    private TableColumn<User, Integer> otherAgeColumn;
+    @FXML
+    private TableColumn<User, String> otherEmailColumn;
+    @FXML
     private Button sendRequestButton;
 
     private final ObservableList<FriendshipRequest> receivedRequests = FXCollections.observableArrayList();
@@ -84,13 +92,13 @@ public class UserProfileController implements Observer {
 
     @FXML
     private void initialize() {
-        UserColumns.bind(friendIdColumn, friendFirstNameColumn, friendLastNameColumn);
+        UserColumns.bind(friendIdColumn, friendFirstNameColumn, friendLastNameColumn, friendAgeColumn, friendEmailColumn);
 
         requestFromColumn.setCellValueFactory(cell -> new SimpleStringProperty(nameOf(cell.getValue().getFromId())));
         requestDateColumn.setCellValueFactory(cell -> new SimpleStringProperty(cell.getValue().getDate().format(DATE_FORMAT)));
         requestsTable.setItems(receivedRequests);
 
-        UserColumns.bind(otherIdColumn, otherFirstNameColumn, otherLastNameColumn);
+        UserColumns.bind(otherIdColumn, otherFirstNameColumn, otherLastNameColumn, otherAgeColumn, otherEmailColumn);
         otherUsersTable.setItems(otherUsers);
 
         var notAnswerable = Bindings.createBooleanBinding(

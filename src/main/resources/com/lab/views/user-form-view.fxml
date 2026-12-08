@@ -15,8 +15,14 @@
     <Label text="Last name" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
     <TextField fx:id="lastNameField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
+    <Label text="Birth date" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+    <DatePicker fx:id="birthDatePicker" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+    <Label text="Email" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+    <TextField fx:id="emailField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
     <HBox spacing="10" alignment="CENTER_RIGHT"
-          GridPane.rowIndex="2" GridPane.columnIndex="0" GridPane.columnSpan="2">
+          GridPane.rowIndex="4" GridPane.columnIndex="0" GridPane.columnSpan="2">
         <Button text="Cancel" cancelButton="true" onAction="#onCancel"/>
         <Button text="Save" defaultButton="true" onAction="#onSave"/>
     </HBox>
