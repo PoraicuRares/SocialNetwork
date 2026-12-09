@@ -17,10 +17,10 @@ public class FriendshipRequestValidator implements Validator<FriendshipRequest> 
         }
         StringBuilder errors = new StringBuilder();
         if (entity.getToId().equals(entity.getFromId())) {
-            errors.append("A user cannot befriend itself");
+            errors.append("A user cannot befriend itself\n");
         }
         if (entity.getDate().isAfter(LocalDateTime.now())) {
-            errors.append("The date request must not be in the future");
+            errors.append("The date request must not be in the future\n");
         }
         if (!errors.isEmpty()) {
             throw new ValidationException(errors.toString());

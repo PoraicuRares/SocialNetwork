@@ -28,7 +28,7 @@ public class LineConverters {
     public static User parseUser(String line) {
         String[] attributes = line.split(";", -1);
         if (attributes.length != 5)
-            throw new RepositoryException("The line must contain 3 attributes delimited by ';'");
+            throw new RepositoryException("The line must contain 5 attributes delimited by ';'");
         return new User(
                 Long.parseLong(attributes[0].trim()),
                 attributes[1].trim(),

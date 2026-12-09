@@ -6,7 +6,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 
 
 /**
- * Fills the id, first name and last name columns of the tables that show users.
+ * Fills the id, first name , last name, age and email columns of the tables that show users.
  */
 public final class UserColumns {
     private UserColumns() {

@@ -8,6 +8,7 @@ import com.lab.util.observer.AbstractObservable;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * Sends friendship requests and answers them, following the rules of the network.
@@ -59,6 +60,10 @@ public class FriendshipRequestService extends AbstractObservable {
                 .filter(request -> request.getToId().equals(userId))
                 .sorted(Comparator.comparing(FriendshipRequest::getDate).reversed())
                 .toList();
+    }
+
+    public Stream<FriendshipRequest> stream(){
+        return requestRepository.stream();
     }
 
     private FriendshipRequest changeStatus(FriendshipRequest request, FriendshipRequestStatus status) {
