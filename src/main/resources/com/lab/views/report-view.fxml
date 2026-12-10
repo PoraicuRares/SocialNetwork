@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<TabPane xmlns="http://javafx.com/javafx"
+         xmlns:fx="http://javafx.com/fxml"
+         fx:controller="com.lab.controller.ReportController"
+         prefHeight="400.0" prefWidth="600.0">
+    <Tab text = "History" closable = "false">
+        <VBox spacing="12">
+            <padding><Insets top="16" bottom="16" left="16" right="16" /></padding>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="From"/>
+                <DatePicker fx:id="fromDatePicker"/>
+                <Label text="To"/>
+                <DatePicker fx:id="toDatePicker"/>
+                <Button text="Show" onAction="#onShowHistory"/>
+            </HBox>
+            <TableView fx:id="historyTable" VBox.vgrow="ALWAYS">
+                <placeholder><Label text="Choose a period and press Show"/></placeholder>
+                <columns>
+                    <TableColumn fx:id ="historyDateColumn" text="Date" sortable="false"/>
+                    <TableColumn fx:id ="historyTypeColumn" text="Event" sortable="false"/>
+                    <TableColumn fx:id = "historyUserColumn" text="User" sortable="false"/>
+                    <TableColumn fx:id = "historyStatusColumn" text="Status" sortable="false" />
+                </columns>
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/> </columnResizePolicy>
+            </TableView>
+        </VBox>
+    </Tab>
+
+    <Tab text = "Top users" closable="false">
+        <VBox spacing = "12">
+            <padding><Insets top="16" bottom="16" left="16" right="16" /></padding>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text = "Number of users"/>
+                <Spinner fx:id="topNSpinner" min = "1" max ="100" initialValue="5"/>
+                <Button text = "Show" onAction="#onShowTopUsers"/>
+            </HBox>
+            <TableView fx:id="topUsersTable" VBox.vgrow="ALWAYS">
+                <placeholder><Label text="Press Show to see the top users"/></placeholder>
+                <columns>
+                    <TableColumn fx:id ="topNameColumn" text="User" sortable="false"/>
+                    <TableColumn fx:id ="topFriendsColumn" text="Friends" sortable="false"/>
+                </columns>
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/> </columnResizePolicy>
+            </TableView>
+        </VBox>
+    </Tab>
+
+    <Tab fx:id="suggestionsTab" text="Suggestions" closable="false">
+        <VBox spacing="12">
+            <padding><Insets top="16" bottom="16" left="16" right="16" /></padding>
+
+            <TableView fx:id="suggestionsTable" VBox.vgrow="ALWAYS">
+                <placeholder><Label text="Press Show suggestions to see the suggestions"/></placeholder>
+                <columns>
+                    <TableColumn fx:id ="suggestionNameColumn" text="User" sortable="false"/>
+                    <TableColumn fx:id ="suggestionFriendsColumn" text="Mutual friends" sortable="false"/>
+                </columns>
+                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/> </columnResizePolicy>
+            </TableView>
+        </VBox>
+    </Tab>
+
+    <Tab fx:id="statisticsTab" text="Statistics" closable="false">
+        <HBox spacing="16" >
+            <PieChart fx:id = "statusChart" title="Request by status" HBox.hgrow="ALWAYS"/>
+            <BarChart fx:id= "monthChart" title = "New friendships by month" HBox.hgrow="ALWAYS"
+                        animated="false" legendVisible="false">
+                <xAxis><CategoryAxis label="Month"/> </xAxis>
+                <yAxis><NumberAxis label="Friendships" tickUnit="1" minorTickVisible="false"/> </yAxis>
+            </BarChart>
+        </HBox>
+    </Tab>
+</TabPane>

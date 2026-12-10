@@ -62,7 +62,7 @@ public class FriendshipRequestService extends AbstractObservable {
                 .toList();
     }
 
-    public Stream<FriendshipRequest> stream(){
+    public Stream<FriendshipRequest> stream() {
         return requestRepository.stream();
     }
 

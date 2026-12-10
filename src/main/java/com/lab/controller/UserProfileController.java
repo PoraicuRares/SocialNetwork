@@ -5,16 +5,15 @@ import com.lab.domain.FriendshipRequestStatus;
 import com.lab.domain.User;
 import com.lab.exceptions.RepositoryException;
 import com.lab.exceptions.ServiceException;
-import com.lab.service.FriendshipRequestService;
-import com.lab.service.FriendshipService;
-import com.lab.service.NetworkService;
-import com.lab.service.UserService;
+import com.lab.service.*;
 import com.lab.util.observer.Observer;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -22,6 +21,7 @@ import javafx.scene.control.TableView;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
+import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Set;
@@ -86,6 +86,7 @@ public class UserProfileController implements Observer {
     private NetworkService networkService;
     private FriendshipService friendshipService;
     private FriendshipRequestService requestService;
+    private ReportService reportService;
 
     private TablePaginator<User> friendsPaginator;
     private int pageSize;
@@ -111,12 +112,13 @@ public class UserProfileController implements Observer {
     }
 
     public void setServices(User user, UserService userService, NetworkService networkService,
-                            FriendshipService friendshipService, FriendshipRequestService requestService, int pageSize) {
+                            FriendshipService friendshipService, FriendshipRequestService requestService, ReportService reportService, int pageSize) {
         this.currentUser = user;
         this.userService = userService;
         this.networkService = networkService;
         this.friendshipService = friendshipService;
         this.requestService = requestService;
+        this.reportService = reportService;
         this.pageSize = pageSize;
         userService.addObserver(this);
         friendshipService.addObserver(this);
@@ -175,6 +177,23 @@ public class UserProfileController implements Observer {
             MessageAlert.showMessage(getWindow(), "Request sent", "You sent a friendship request to " + nameOf(selected.getId()));
         } catch (ServiceException | RepositoryException | IllegalArgumentException e) {
             MessageAlert.showErrorMessage(getWindow(), "The request could not be sent", e.getMessage());
+        }
+    }
+
+    @FXML
+    private void onOpenReports() {
+        Window window = currentUserLabel.getScene().getWindow();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(Views.REORTS));
+            Stage reportsWindow = new Stage();
+            reportsWindow.setScene(new Scene(loader.load()));
+            ReportController reportController = loader.getController();
+            reportController.setServices(reportService, currentUser);
+            reportsWindow.setTitle("Reports for " + currentUser.getFirstName() + " " + currentUser.getLastName());
+            reportsWindow.initOwner(window);
+            reportsWindow.show();
+        } catch (IOException e) {
+            MessageAlert.showErrorMessage(window, "Could not open reports", e.getMessage());
         }
     }
 

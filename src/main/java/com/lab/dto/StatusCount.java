@@ -8,5 +8,5 @@ import com.lab.domain.FriendshipRequestStatus;
  * @param status the status of the requests
  * @param count  how many requests have this status
  */
-public record StatusCount(FriendshipRequestStatus status , long count) {
+public record StatusCount(FriendshipRequestStatus status, long count) {
 }

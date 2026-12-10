@@ -10,11 +10,11 @@
         <Insets top="16" right="16" bottom="16" left="16"/>
     </padding>
     <top>
-        <Label fx:id="currentUserLabel">
-            <padding>
-                <Insets bottom="12"/>
-            </padding>
-        </Label>
+        <HBox spacing = "12" alignment="CENTER_LEFT">
+            <padding> <Insets bottom="12"/> </padding>
+            <Label fx:id="currentUserLabel"/>
+            <Button text="Reports" onAction="#onOpenReports"/>
+        </HBox>
     </top>
     <center>
         <HBox spacing="16">

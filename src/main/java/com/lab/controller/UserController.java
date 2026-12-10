@@ -3,10 +3,7 @@ package com.lab.controller;
 import com.lab.domain.User;
 import com.lab.exceptions.RepositoryException;
 import com.lab.exceptions.ServiceException;
-import com.lab.service.FriendshipRequestService;
-import com.lab.service.FriendshipService;
-import com.lab.service.NetworkService;
-import com.lab.service.UserService;
+import com.lab.service.*;
 import com.lab.util.observer.Observer;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -56,6 +53,8 @@ public class UserController implements Observer {
     private NetworkService networkService;
     private FriendshipService friendshipService;
     private FriendshipRequestService requestService;
+    private ReportService reportService;
+
     private TablePaginator<User> userPaginator;
     private int pageSize;
 
@@ -75,11 +74,12 @@ public class UserController implements Observer {
      * @param userService the service that provides and changes the users
      * @param pageSize    the number of users on a page
      */
-    public void setServices(UserService userService, NetworkService networkService, FriendshipService friendshipService, FriendshipRequestService requestService, int pageSize) {
+    public void setServices(UserService userService, NetworkService networkService, FriendshipService friendshipService, FriendshipRequestService requestService, ReportService reportService, int pageSize) {
         this.userService = userService;
         this.networkService = networkService;
         this.friendshipService = friendshipService;
         this.requestService = requestService;
+        this.reportService = reportService;
         this.pageSize = pageSize;
         userService.addObserver(this);
         userPaginator = new TablePaginator<>(userTable, pageLabel, previousButton, nextButton, pageSize, userService::findAllOnPage);
@@ -145,7 +145,7 @@ public class UserController implements Observer {
             Stage profileWindow = new Stage();
             profileWindow.setScene(new Scene(loader.load()));
             UserProfileController profileController = loader.getController();
-            profileController.setServices(selected, userService, networkService, friendshipService, requestService, pageSize);
+            profileController.setServices(selected, userService, networkService, friendshipService, requestService, reportService, pageSize);
             profileWindow.setTitle("Logged in as " + selected.getFirstName() + " " + selected.getLastName());
             profileWindow.initOwner(window);
             profileWindow.setOnHidden(event -> profileController.stopListening());

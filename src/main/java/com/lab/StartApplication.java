@@ -12,10 +12,7 @@ import com.lab.exceptions.ValidationException;
 import com.lab.repository.PagingRepository;
 import com.lab.repository.Repository;
 import com.lab.repository.factory.RepositoryFactory;
-import com.lab.service.FriendshipRequestService;
-import com.lab.service.FriendshipService;
-import com.lab.service.NetworkService;
-import com.lab.service.UserService;
+import com.lab.service.*;
 import com.lab.validator.FriendshipRequestValidator;
 import com.lab.validator.FriendshipValidator;
 import com.lab.validator.UserValidator;
@@ -72,12 +69,12 @@ public class StartApplication extends Application {
         FriendshipService friendshipService = new FriendshipService(friendshipRepository);
         NetworkService networkService = new NetworkService(friendshipService, userService);
         FriendshipRequestService requestService = new FriendshipRequestService(friendshipRequestRepository, friendshipService, userService);
-
+        ReportService reportService = new ReportService(friendshipService, userService, requestService);
 
         FXMLLoader loader = new FXMLLoader(StartApplication.class.getResource(Views.MAIN));
         stage.setScene(new Scene(loader.load()));
         UserController userController = loader.getController();
-        userController.setServices(userService, networkService, friendshipService, requestService, repositoryFactory.getPageSize());
+        userController.setServices(userService, networkService, friendshipService, requestService, reportService, repositoryFactory.getPageSize());
         stage.setTitle("Social network");
         stage.show();
     }
