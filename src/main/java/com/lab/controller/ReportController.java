@@ -138,6 +138,9 @@ public class ReportController {
         try {
             List<FriendSuggestion> suggestions = reportService.getFriendSuggestions(currentUser.getId());
             suggestionsTable.getItems().setAll(suggestions);
+            if(suggestions.isEmpty()) {
+                MessageAlert.showMessage(getWindow(), "No suggestions", "There are no friend suggestions for the user");
+            }
         } catch (RepositoryException e) {
             MessageAlert.showErrorMessage(getWindow(), "Error", "The suggestions cannot be loaded " + e.getMessage());
         }

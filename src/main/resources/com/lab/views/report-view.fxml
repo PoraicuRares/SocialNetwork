@@ -58,7 +58,7 @@
             <padding><Insets top="16" bottom="16" left="16" right="16" /></padding>
 
             <TableView fx:id="suggestionsTable" VBox.vgrow="ALWAYS">
-                <placeholder><Label text="Press Show suggestions to see the suggestions"/></placeholder>
+                <placeholder><Label text="No suggestions available"/></placeholder>
                 <columns>
                     <TableColumn fx:id ="suggestionNameColumn" text="User" sortable="false"/>
                     <TableColumn fx:id ="suggestionFriendsColumn" text="Mutual friends" sortable="false"/>

@@ -13,7 +13,7 @@ public class UserValidator implements Validator<User> {
     @Override
     public void validate(User entity) throws ValidationException {
         StringBuilder errors = new StringBuilder();
-        if (entity.getId() != null && entity.getId() <= 0) errors.append("Id must be greater than zero\nn");
+        if (entity.getId() != null && entity.getId() <= 0) errors.append("Id must be greater than zero\n");
 
         if (entity.getFirstName() == null) errors.append("First name must not be null\n");
         else if (entity.getFirstName().isBlank()) errors.append("First name must not be blank\n");

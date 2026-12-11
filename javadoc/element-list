@@ -2,6 +2,7 @@ module:com.lab
 com.lab
 com.lab.controller
 com.lab.domain
+com.lab.dto
 com.lab.exceptions
 com.lab.repository
 com.lab.repository.db
