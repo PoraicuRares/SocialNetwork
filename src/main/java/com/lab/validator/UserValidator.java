@@ -32,6 +32,8 @@ public class UserValidator implements Validator<User> {
         if (entity.getEmail() == null) errors.append("Email must not be null\n");
         else if (entity.getEmail().isBlank()) errors.append("Email must not be blank\n");
         else if (!entity.getEmail().contains("@")) errors.append("Email must contain '@'\n");
+
+        if(entity.getUsername() == null || entity.getUsername().isBlank()) errors.append("Username must not be blank\n");
         if (!errors.isEmpty()) {
             throw new ValidationException(errors.toString());
         }

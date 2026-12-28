@@ -46,14 +46,9 @@ public class UserController implements Observer {
     private Button editButton;
     @FXML
     private Button deleteButton;
-    @FXML
-    private Button loginButton;
 
     private UserService userService;
     private NetworkService networkService;
-    private FriendshipService friendshipService;
-    private FriendshipRequestService requestService;
-    private ReportService reportService;
 
     private TablePaginator<User> userPaginator;
     private int pageSize;
@@ -65,7 +60,6 @@ public class UserController implements Observer {
         var noSelection = userTable.getSelectionModel().selectedItemProperty().isNull();
         editButton.disableProperty().bind(noSelection);
         deleteButton.disableProperty().bind(noSelection);
-        loginButton.disableProperty().bind(noSelection);
     }
 
     /**
@@ -74,12 +68,9 @@ public class UserController implements Observer {
      * @param userService the service that provides and changes the users
      * @param pageSize    the number of users on a page
      */
-    public void setServices(UserService userService, NetworkService networkService, FriendshipService friendshipService, FriendshipRequestService requestService, ReportService reportService, int pageSize) {
+    public void setServices(UserService userService, NetworkService networkService, int pageSize) {
         this.userService = userService;
         this.networkService = networkService;
-        this.friendshipService = friendshipService;
-        this.requestService = requestService;
-        this.reportService = reportService;
         this.pageSize = pageSize;
         userService.addObserver(this);
         userPaginator = new TablePaginator<>(userTable, pageLabel, previousButton, nextButton, pageSize, userService::findAllOnPage);
@@ -92,6 +83,10 @@ public class UserController implements Observer {
     @Override
     public void update() {
         reloadUsers();
+    }
+
+    public void stopListening(){
+        userService.removeObserver(this);
     }
 
     private void reloadUsers() {
@@ -130,28 +125,6 @@ public class UserController implements Observer {
             MessageAlert.showMessage(window, "User deleted", "User \"" + text + "\" was deleted");
         } catch (ServiceException | RepositoryException e) {
             MessageAlert.showErrorMessage(window, "Deletion failed", "Error while deleting : " + e.getMessage());
-        }
-    }
-
-    @FXML
-    private void onLogin() {
-        User selected = userTable.getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            return;
-        }
-        Window window = userTable.getScene().getWindow();
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(Views.USER_PROFILE));
-            Stage profileWindow = new Stage();
-            profileWindow.setScene(new Scene(loader.load()));
-            UserProfileController profileController = loader.getController();
-            profileController.setServices(selected, userService, networkService, friendshipService, requestService, reportService, pageSize);
-            profileWindow.setTitle("Logged in as " + selected.getFirstName() + " " + selected.getLastName());
-            profileWindow.initOwner(window);
-            profileWindow.setOnHidden(event -> profileController.stopListening());
-            profileWindow.show();
-        } catch (IOException e) {
-            MessageAlert.showErrorMessage(window, "Error", "The profile window cannot be opened " + e.getMessage());
         }
     }
 

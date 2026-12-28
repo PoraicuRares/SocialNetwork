@@ -1,5 +1,6 @@
 package com.lab;
 
+import com.lab.controller.LoginController;
 import com.lab.controller.MessageAlert;
 import com.lab.controller.UserController;
 import com.lab.controller.Views;
@@ -71,11 +72,11 @@ public class StartApplication extends Application {
         FriendshipRequestService requestService = new FriendshipRequestService(friendshipRequestRepository, friendshipService, userService);
         ReportService reportService = new ReportService(friendshipService, userService, requestService);
 
-        FXMLLoader loader = new FXMLLoader(StartApplication.class.getResource(Views.MAIN));
+        FXMLLoader loader = new FXMLLoader(StartApplication.class.getResource(Views.LOGIN));
         stage.setScene(new Scene(loader.load()));
-        UserController userController = loader.getController();
-        userController.setServices(userService, networkService, friendshipService, requestService, reportService, repositoryFactory.getPageSize());
-        stage.setTitle("Social network");
+        LoginController loginController = loader.getController();
+        loginController.setServices(userService, networkService, friendshipService, requestService, reportService, repositoryFactory.getPageSize());
+        stage.setTitle("Login");
         stage.show();
     }
 }

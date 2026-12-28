@@ -27,14 +27,16 @@ public class LineConverters {
      */
     public static User parseUser(String line) {
         String[] attributes = line.split(";", -1);
-        if (attributes.length != 5)
-            throw new RepositoryException("The line must contain 5 attributes delimited by ';'");
+        if (attributes.length != 7)
+            throw new RepositoryException("The line must contain 7 attributes delimited by ';'");
         return new User(
                 Long.parseLong(attributes[0].trim()),
                 attributes[1].trim(),
                 attributes[2].trim(),
                 LocalDate.parse(attributes[3].trim()),
-                attributes[4].trim()
+                attributes[4].trim(),
+                attributes[5].trim(),
+                attributes[6].trim()
         );
     }
 
@@ -45,7 +47,7 @@ public class LineConverters {
      * @return the text line
      */
     public static String formatUser(User user) {
-        return user.getId() + ";" + user.getFirstName() + ";" + user.getLastName() + ";" + user.getBirthDate() + ";" + user.getEmail();
+        return user.getId() + ";" + user.getFirstName() + ";" + user.getLastName() + ";" + user.getBirthDate() + ";" + user.getEmail() +";" + user.getUsername() + ";" + user.getPasswordHash();
     }
 
     /**

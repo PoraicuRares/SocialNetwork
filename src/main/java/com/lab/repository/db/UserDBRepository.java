@@ -42,12 +42,12 @@ public class UserDBRepository extends AbstractDBRepository<Long, User> implement
 
     @Override
     protected String insertSql() {
-        return "INSERT INTO users(first_name,last_name,birth_date,email) VALUES(?,?,?,?)";
+        return "INSERT INTO users(first_name,last_name,birth_date,email,username,password_hash) VALUES(?,?,?,?,?,?)";
     }
 
     @Override
     protected String updateSql() {
-        return "UPDATE users SET first_name = ? ,last_name = ?, birth_date = ? , email = ? WHERE id = ?";
+        return "UPDATE users SET first_name = ? ,last_name = ?, birth_date = ? , email = ? , username = ? , password_hash = ? WHERE id = ?";
     }
 
     @Override
@@ -57,7 +57,9 @@ public class UserDBRepository extends AbstractDBRepository<Long, User> implement
                 resultSet.getString("first_name"),
                 resultSet.getString("last_name"),
                 resultSet.getObject("birth_date", LocalDate.class),
-                resultSet.getString("email")
+                resultSet.getString("email"),
+                resultSet.getString("username"),
+                resultSet.getString("password_hash")
         );
     }
 
@@ -72,12 +74,14 @@ public class UserDBRepository extends AbstractDBRepository<Long, User> implement
         preparedStatement.setString(2, entity.getLastName());
         preparedStatement.setObject(3, entity.getBirthDate());
         preparedStatement.setString(4, entity.getEmail());
+        preparedStatement.setString(5, entity.getUsername());
+        preparedStatement.setString(6 , entity.getPasswordHash());
     }
 
     @Override
     protected void setUpdateParameters(PreparedStatement preparedStatement, User entity) throws SQLException {
         setInsertParameters(preparedStatement, entity);
-        preparedStatement.setLong(5, entity.getId());
+        preparedStatement.setLong(7, entity.getId());
     }
 
     @Override

@@ -92,7 +92,8 @@ public class FriendshipRequestServiceTest {
         verify(requestRepository).update(request);
     }
     private User user(Long id){
-        return new User(id , "First" , "Last" , LocalDate.of(2000 , 1 , 1) , "user"  +id +"@example.com");
+        return new User(id , "First" , "Last" , LocalDate.of(2000 , 1 , 1) , "user"  +id +"@example.com",
+                "username" , "hash");
     }
 
     private FriendshipRequest pendingRequest(Long id , Long fromId,Long toId){

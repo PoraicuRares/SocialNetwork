@@ -110,7 +110,8 @@ public class FriendshipDBRepository extends AbstractDBRepository<Tuple<Long, Lon
                             resultSet.getString("first_name"),
                             resultSet.getString("last_name"),
                             resultSet.getObject("birth_date", LocalDate.class),
-                            resultSet.getString("email")
+                            resultSet.getString("email"),
+                            resultSet.getString("username")
                     );
                     u.setId(resultSet.getLong("id"));
                     users.add(u);

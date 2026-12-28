@@ -3,7 +3,9 @@ CREATE TABLE users(
     first_name VARCHAR NOT NULL,
     last_name VARCHAR NOT NULL,
     birth_date DATE NOT NULL,
-    email VARCHAR NOT NULL UNIQUE
+    email VARCHAR NOT NULL UNIQUE,
+    username VARCHAR NOT NULL UNIQUE,
+    password_hash VARCHAR(64) NOT NULL
 );
 
 CREATE TABLE friendships(
