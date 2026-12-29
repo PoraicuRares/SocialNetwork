@@ -1,6 +1,7 @@
 package com.lab.service;
 
 import com.lab.domain.User;
+import com.lab.event.UserEvent;
 import com.lab.exceptions.EmptyListException;
 import com.lab.exceptions.RepositoryException;
 import com.lab.exceptions.ServiceException;
@@ -40,7 +41,7 @@ public class UserService extends AbstractObservable {
                 .ifPresent(existing->{
                     throw new RepositoryException("This user already exists");
                 });
-        notifyObservers();
+        notifyObservers(new UserEvent(user));
         return user;
     }
 
@@ -69,7 +70,7 @@ public class UserService extends AbstractObservable {
                 .ifPresent(missing -> {
                     throw new ServiceException("There is no user with id " + missing.getId());
                 });
-        notifyObservers();
+        notifyObservers(new UserEvent(user));
         return user;
     }
 
@@ -83,7 +84,7 @@ public class UserService extends AbstractObservable {
     public User remove(Long id) {
         User removed = userRepository.delete(id)
                 .orElseThrow(() -> new ServiceException("There is no user with id " + id));
-        notifyObservers();
+        notifyObservers(new UserEvent(removed));
         return removed;
     }
 

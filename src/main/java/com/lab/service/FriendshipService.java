@@ -4,6 +4,7 @@ import com.lab.domain.Friendship;
 import com.lab.domain.FriendshipCriteria;
 import com.lab.domain.Tuple;
 import com.lab.domain.User;
+import com.lab.event.FriendshipEvent;
 import com.lab.exceptions.EmptyListException;
 import com.lab.exceptions.RepositoryException;
 import com.lab.exceptions.ServiceException;
@@ -51,7 +52,7 @@ public class FriendshipService extends AbstractObservable {
                 .ifPresent(existing -> {
                     throw new ServiceException("These users are already friends!");
                 });
-        notifyObservers();
+        notifyObservers(new FriendshipEvent(friendship));
         return friendship;
     }
 
@@ -67,7 +68,7 @@ public class FriendshipService extends AbstractObservable {
         Tuple<Long, Long> normalizedId = new Tuple<>(left, right);
         Friendship deleted = friendRepository.delete(normalizedId)
                 .orElseThrow(() -> new ServiceException("There is no friendship with this id"));
-        notifyObservers();
+        notifyObservers(new FriendshipEvent(deleted));
         return deleted;
     }
 

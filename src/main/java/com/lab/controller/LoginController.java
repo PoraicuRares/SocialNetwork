@@ -27,16 +27,18 @@ public class LoginController {
     private FriendshipService friendshipService;
     private FriendshipRequestService requestService;
     private ReportService reportService;
+    private MessageService messageService;
     private int pageSize;
 
 
     public void setServices(UserService userService , NetworkService networkService ,FriendshipService friendshipService,
-                            FriendshipRequestService requestService , ReportService reportService, int pageSize){
+                            FriendshipRequestService requestService , ReportService reportService,MessageService messageService, int pageSize){
         this.userService = userService;
         this.networkService = networkService;
         this.friendshipService = friendshipService;
         this.requestService = requestService;
         this.reportService = reportService;
+        this.messageService=messageService;
         this.pageSize = pageSize;
     }
 
@@ -87,7 +89,7 @@ public class LoginController {
         FXMLLoader loader = new FXMLLoader(getClass().getResource(Views.USER_PROFILE));
         Stage stage = createStage(loader, user.getFirstName() + " " + user.getLastName());
         UserProfileController controller = loader.getController();
-        controller.setServices(user ,userService,networkService,friendshipService,requestService,reportService,pageSize);
+        controller.setServices(user ,userService,networkService,friendshipService,requestService,messageService,reportService,pageSize);
         stage.setOnHidden(event->controller.stopListening());
         stage.show();
     }

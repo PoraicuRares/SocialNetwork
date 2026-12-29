@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.*?>
+<?import java.util.*?>
+<?import javafx.scene.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<?import javafx.scene.text.Text?>
+<HBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.lab.controller.ChatController"
+      prefHeight="400.0" prefWidth="600.0">
+    <VBox spacing="8" prefWidth="260">
+        <Label text="Friends" />
+        <ListView fx:id="friendsList" VBox.vgrow="ALWAYS"/>
+    </VBox>
+    <VBox spacing="8" HBox.hgrow="ALWAYS">
+        <Label fx:id="titleLabel" text="Choose a friend"/>
+        <ListView fx:id="messagesList" VBox.vgrow="ALWAYS"/>
+        <HBox fx:id="replyBox" spacing="8" alignment="CENTER_LEFT">
+            <Label fx:id="replyLabel"/>
+            <Button text="Cancel reply" onAction="#onCancelReply"/>
+        </HBox>
+        <HBox spacing="8">
+            <TextField fx:id="messageField" promptText="Write a message" onAction="#onSend" HBox.hgrow="ALWAYS"/>
+            <Button text="Send" onAction="#onSend"/>
+        </HBox>
+    </VBox>
+</HBox>

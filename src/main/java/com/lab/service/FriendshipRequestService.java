@@ -2,6 +2,7 @@ package com.lab.service;
 
 import com.lab.domain.FriendshipRequest;
 import com.lab.domain.FriendshipRequestStatus;
+import com.lab.event.FriendshipRequestEvent;
 import com.lab.exceptions.ServiceException;
 import com.lab.repository.Repository;
 import com.lab.util.observer.AbstractObservable;
@@ -39,7 +40,7 @@ public class FriendshipRequestService extends AbstractObservable {
         }
         FriendshipRequest request = new FriendshipRequest(fromId, toId);
         requestRepository.save(request);
-        notifyObservers();
+        notifyObservers(new FriendshipRequestEvent(request));
         return request;
     }
 
@@ -69,7 +70,7 @@ public class FriendshipRequestService extends AbstractObservable {
     private FriendshipRequest changeStatus(FriendshipRequest request, FriendshipRequestStatus status) {
         request.setStatus(status);
         requestRepository.update(request);
-        notifyObservers();
+        notifyObservers(new FriendshipRequestEvent(request));
         return request;
     }
 

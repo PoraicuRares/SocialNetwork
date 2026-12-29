@@ -1,6 +1,7 @@
 package com.lab.controller;
 
 import com.lab.domain.User;
+import com.lab.event.Event;
 import com.lab.exceptions.RepositoryException;
 import com.lab.exceptions.ServiceException;
 import com.lab.service.*;
@@ -81,7 +82,7 @@ public class UserController implements Observer {
      * Reloads the current page after the users changed.
      */
     @Override
-    public void update() {
+    public void update(Event event) {
         reloadUsers();
     }
 

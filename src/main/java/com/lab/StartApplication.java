@@ -10,6 +10,7 @@ import com.lab.domain.Tuple;
 import com.lab.domain.User;
 import com.lab.exceptions.RepositoryException;
 import com.lab.exceptions.ValidationException;
+import com.lab.repository.MessageRepository;
 import com.lab.repository.PagingRepository;
 import com.lab.repository.Repository;
 import com.lab.repository.factory.RepositoryFactory;
@@ -25,12 +26,15 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * The JavaFX application: builds the services and shows the main window of the social network.
  */
 public class StartApplication extends Application {
     private static final String CONFIG_FILE = "config.properties";
+    private final ExecutorService executor = Executors.newFixedThreadPool(4);
 
     /**
      * Called by JavaFX after it starts; builds the services and shows the main window.
@@ -51,6 +55,11 @@ public class StartApplication extends Application {
 
     }
 
+    @Override
+    public void stop() throws Exception {
+        executor.shutdown();
+    }
+
     private void showMainWindow(Stage stage, RepositoryFactory repositoryFactory) throws IOException {
         //Validator
         Validator<User> userValidator = new UserValidator()
@@ -64,6 +73,7 @@ public class StartApplication extends Application {
         PagingRepository<Long, User> userRepository = repositoryFactory.createUserRepository(userValidator);
         Repository<Tuple<Long, Long>, Friendship> friendshipRepository = repositoryFactory.createFriendshipRepository(new FriendshipValidator());
         Repository<Long, FriendshipRequest> friendshipRequestRepository = repositoryFactory.createFriendshipRequestRepository(requestValidator);
+        MessageRepository messageRepository = repositoryFactory.createMessageRepository();
 
         //Services
         UserService userService = new UserService(userRepository);
@@ -71,11 +81,12 @@ public class StartApplication extends Application {
         NetworkService networkService = new NetworkService(friendshipService, userService);
         FriendshipRequestService requestService = new FriendshipRequestService(friendshipRequestRepository, friendshipService, userService);
         ReportService reportService = new ReportService(friendshipService, userService, requestService);
+        MessageService messageService = new MessageService(messageRepository,userService,friendshipService,executor);
 
         FXMLLoader loader = new FXMLLoader(StartApplication.class.getResource(Views.LOGIN));
         stage.setScene(new Scene(loader.load()));
         LoginController loginController = loader.getController();
-        loginController.setServices(userService, networkService, friendshipService, requestService, reportService, repositoryFactory.getPageSize());
+        loginController.setServices(userService, networkService, friendshipService, requestService, reportService,messageService, repositoryFactory.getPageSize());
         stage.setTitle("Login");
         stage.show();
     }

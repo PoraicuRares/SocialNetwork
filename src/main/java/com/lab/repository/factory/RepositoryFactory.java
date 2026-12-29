@@ -5,12 +5,10 @@ import com.lab.domain.FriendshipRequest;
 import com.lab.domain.Tuple;
 import com.lab.domain.User;
 import com.lab.exceptions.RepositoryException;
-import com.lab.repository.IdGenerators;
-import com.lab.repository.InMemoryRepository;
-import com.lab.repository.PagingRepository;
-import com.lab.repository.Repository;
+import com.lab.repository.*;
 import com.lab.repository.db.FriendshipDBRepository;
 import com.lab.repository.db.FriendshipRequestDBRepository;
+import com.lab.repository.db.MessageDBRepository;
 import com.lab.repository.db.UserDBRepository;
 import com.lab.repository.file.FileRepository;
 import com.lab.repository.file.LineConverters;
@@ -160,6 +158,22 @@ public class RepositoryFactory {
             throw new IllegalArgumentException("page.size must be a positive number");
         }
         return value;
+    }
+
+    /**
+     * Creates the message repository. Messages are kept only in the database.
+     * @return the message repository
+     * @throws RepositoryException if the configured storage is not DATABASE
+     */
+    public MessageRepository createMessageRepository(){
+        if(repositoryType != RepositoryType.DATABASE){
+            throw new RepositoryException("MessageRepository require database repository type");
+        }
+        return new MessageDBRepository(
+                getRequiredProperty("db.url"),
+                getRequiredProperty("db.user"),
+                getRequiredProperty("db.password")
+        );
     }
 
 }

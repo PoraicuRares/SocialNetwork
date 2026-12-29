@@ -1,13 +1,16 @@
 package com.lab.util.observer;
 
+import com.lab.event.Event;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Keeps the list of observers, so that a class becomes {@link Observable} only by extending this one
  */
 public abstract class AbstractObservable implements Observable {
-    private final List<Observer> observers = new ArrayList<>();
+    private final List<Observer> observers = new CopyOnWriteArrayList<>();
 
     @Override
     public void addObserver(Observer observer) {
@@ -20,9 +23,7 @@ public abstract class AbstractObservable implements Observable {
     }
 
     @Override
-    public void notifyObservers() {
-        for (Observer observer : observers) {
-            observer.update();
-        }
+    public void notifyObservers(Event event) {
+        observers.forEach(observer -> observer.update(event));
     }
 }

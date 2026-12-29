@@ -1,12 +1,15 @@
 package com.lab.controller;
 
+import com.lab.domain.Friendship;
 import com.lab.domain.FriendshipRequest;
 import com.lab.domain.FriendshipRequestStatus;
 import com.lab.domain.User;
+import com.lab.event.*;
 import com.lab.exceptions.RepositoryException;
 import com.lab.exceptions.ServiceException;
 import com.lab.service.*;
 import com.lab.util.observer.Observer;
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -14,10 +17,7 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 import javafx.stage.Stage;
 import javafx.stage.Window;
 
@@ -77,6 +77,12 @@ public class UserProfileController implements Observer {
     private TableColumn<User, String> otherEmailColumn;
     @FXML
     private Button sendRequestButton;
+    @FXML
+    private Label requestsLabel;
+    @FXML
+    private ChatController chatController;
+    @FXML
+    private Tab chatTab;
 
     private final ObservableList<FriendshipRequest> receivedRequests = FXCollections.observableArrayList();
     private final ObservableList<User> otherUsers = FXCollections.observableArrayList();
@@ -87,6 +93,7 @@ public class UserProfileController implements Observer {
     private FriendshipService friendshipService;
     private FriendshipRequestService requestService;
     private ReportService reportService;
+    private MessageService messageService;
 
     private TablePaginator<User> friendsPaginator;
     private int pageSize;
@@ -112,20 +119,24 @@ public class UserProfileController implements Observer {
     }
 
     public void setServices(User user, UserService userService, NetworkService networkService,
-                            FriendshipService friendshipService, FriendshipRequestService requestService, ReportService reportService, int pageSize) {
+                            FriendshipService friendshipService, FriendshipRequestService requestService,
+                            MessageService messageService, ReportService reportService, int pageSize) {
         this.currentUser = user;
         this.userService = userService;
         this.networkService = networkService;
         this.friendshipService = friendshipService;
         this.requestService = requestService;
         this.reportService = reportService;
+        this.messageService = messageService;
         this.pageSize = pageSize;
         userService.addObserver(this);
         friendshipService.addObserver(this);
         requestService.addObserver(this);
+        messageService.addObserver(this);
         friendsPaginator = new TablePaginator<>(friendsTable, friendsPageLabel, previousFriendsButton, nextFriendsButton, pageSize,
                 (pageNumber, size) -> networkService.findFriendsOnPage(currentUser.getId(), pageNumber, size));
         reload();
+        chatController.setServices(user,userService,friendshipService,messageService ,chatTab);
     }
 
     /**
@@ -135,18 +146,57 @@ public class UserProfileController implements Observer {
         userService.removeObserver(this);
         friendshipService.removeObserver(this);
         requestService.removeObserver(this);
+        messageService.removeObserver(this);
     }
 
+
     @Override
-    public void update() {
-        if (userService.findOne(currentUser.getId()).isEmpty()) {
-            ((Stage) getWindow()).close();
-        } else {
+    public void update(Event event) {
+        Platform.runLater(() ->handle(event));
+    }
+
+    private void handle(Event event) {
+        try{
+            switch (event){
+                case UserEvent e -> onUserChanged();
+                case FriendshipEvent e-> onFriendshipChanged(e.friendship());
+                case FriendshipRequestEvent e -> onRequestChanged(e.friendshipRequest());
+                case MessageEvent e-> chatController.onMessage(e.message());
+            }
+        }catch (RepositoryException e){
+            MessageAlert.showErrorMessage(getWindow() , "The data cannot be loaded" , e.getMessage());
+        }
+    }
+
+    private void onUserChanged(){
+        if(userService.findOne(currentUser.getId()).isEmpty()){
+            ((Stage)getWindow()).close();
+        }
+        else{
             reload();
         }
     }
 
+    private void onFriendshipChanged(Friendship friendship){
+        Long myId =currentUser.getId();
+        if(friendship.getId().getLeft().equals(myId) || friendship.getId().getRight().equals(myId)){
+            friendsPaginator.reload();
+            otherUsers.setAll(findOtherUsers());
+            chatController.reloadFriends();
+        }
 
+    }
+
+    private void onRequestChanged(FriendshipRequest request){
+        if(request.getToId().equals(currentUser.getId())){
+            reloadRequests();
+        }
+    }
+
+    private void reloadRequests(){
+        receivedRequests.setAll(requestService.findReceivedRequests(currentUser.getId()));
+        requestsLabel.setText("New requests ("  +receivedRequests.size() +")");
+    }
     @FXML
     private void onApprove() {
         FriendshipRequest request = requestsTable.getSelectionModel().getSelectedItem();
@@ -201,7 +251,7 @@ public class UserProfileController implements Observer {
         try {
             currentUserLabel.setText("Logged in as " + nameOf(currentUser.getId()));
             friendsPaginator.reload();
-            receivedRequests.setAll(requestService.findReceivedRequests(currentUser.getId()));
+            reloadRequests();
             otherUsers.setAll(findOtherUsers());
         } catch (ServiceException | RepositoryException e) {
             MessageAlert.showErrorMessage(getWindow(), "The data of the user cannot be loaded", e.getMessage());

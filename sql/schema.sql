@@ -28,3 +28,17 @@ CREATE TABLE friend_requests(
     CONSTRAINT fk_to_id_user2 FOREIGN KEY(to_id) REFERENCES users(id) ON DELETE CASCADE ,
     CONSTRAINT ck_friend_requests_not_self CHECK(from_id <> to_id)
 );
+
+CREATE TABLE messages(
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY ,
+    from_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    text VARCHAR NOT NULL,
+    date TIMESTAMP NOT NULL,
+    reply_to BIGINT REFERENCES messages(id) ON DELETE SET NULL
+);
+
+CREATE TABLE message_recipients(
+    message_id BIGINT NOT NULL REFERENCES messages(id) ON DELETE CASCADE,
+    to_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    PRIMARY KEY (message_id , to_id)
+);
